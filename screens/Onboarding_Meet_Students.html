@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Campus Connect - Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed": "#001e2f",
+                    "on-error-container": "#93000a",
+                    "surface-dim": "#dadada",
+                    "secondary-fixed-dim": "#d0bcff",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed-variant": "#2f2ebe",
+                    "error-container": "#ffdad6",
+                    "outline-variant": "#c7c4d7",
+                    "primary-fixed": "#e1e0ff",
+                    "surface-variant": "#e2e2e2",
+                    "primary-container": "#6063ee",
+                    "surface-container": "#eeeeee",
+                    "background": "#f9f9f9",
+                    "secondary-fixed": "#e9ddff",
+                    "surface": "#f9f9f9",
+                    "surface-tint": "#494bd6",
+                    "outline": "#767586",
+                    "surface-container-high": "#e8e8e8",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#00628d",
+                    "surface-bright": "#f9f9f9",
+                    "on-tertiary-fixed-variant": "#004c6e",
+                    "tertiary-fixed": "#c9e6ff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed": "#23005c",
+                    "on-primary": "#ffffff",
+                    "secondary": "#6b38d4",
+                    "tertiary-fixed-dim": "#89ceff",
+                    "on-error": "#ffffff",
+                    "primary": "#4648d4",
+                    "surface-container-low": "#f3f3f4",
+                    "inverse-primary": "#c0c1ff",
+                    "primary-fixed-dim": "#c0c1ff",
+                    "on-surface-variant": "#464554",
+                    "on-primary-container": "#fffbff",
+                    "tertiary-container": "#007cb1",
+                    "on-secondary-fixed-variant": "#5516be",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-container": "#fffbff",
+                    "inverse-surface": "#2f3131",
+                    "on-background": "#1a1c1c",
+                    "surface-container-highest": "#e2e2e2",
+                    "inverse-on-surface": "#f0f1f1",
+                    "on-surface": "#1a1c1c",
+                    "on-tertiary-container": "#fcfcff",
+                    "secondary-container": "#8455ef",
+                    "on-primary-fixed": "#07006c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "grid-columns": "4",
+                    "stack-gap-lg": "24px",
+                    "stack-gap-md": "16px",
+                    "stack-gap-sm": "8px",
+                    "container-margin": "20px",
+                    "grid-gutter": "16px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "label-md": ["Inter"],
+                    "label-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .surface-glass {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .bg-mesh {
+            background: radial-gradient(at 0% 0%, #e1e0ff 0%, transparent 50%),
+                        radial-gradient(at 100% 0%, #e9ddff 0%, transparent 50%),
+                        radial-gradient(at 100% 100%, #c9e6ff 0%, transparent 50%),
+                        radial-gradient(at 0% 100%, #f3f3f4 0%, transparent 50%);
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #4648d4 0%, #6b38d4 100%);
+            box-shadow: 0 10px 30px -10px rgba(70, 72, 212, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden">
+<!-- Animated Atmospheric Background -->
+<div class="fixed inset-0 z-0 bg-mesh opacity-60"></div>
+<!-- Main Content Shell -->
+<main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-container-margin py-8">
+<!-- Onboarding Container -->
+<div class="w-full max-w-md flex flex-col items-center gap-stack-gap-lg">
+<!-- Hero Image Section (Asymmetric Glass Card) -->
+<div class="w-full aspect-[3/4] relative group animate-float">
+<!-- Background Glow -->
+<div class="absolute inset-0 bg-primary/10 blur-3xl rounded-full scale-90 -z-10 group-hover:scale-100 transition-transform duration-700"></div>
+<div class="w-full h-full rounded-[40px] overflow-hidden surface-glass p-4 shadow-xl border border-white/40">
+<img alt="3D networking illustration" class="w-full h-full object-cover rounded-[32px]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDW_IBH2D9HsNwBsIN0sL5e-7euXZdyhTnGMg33LuufMPbZ3D4V-GmO6OPpqzZlPoMPUmNlPZzkBmss1bmAhs1MOTCetKS_I45KTErIvfmAusRjSLvJkvh3q9c0obiDgkuN1K8W4w4q6qqFZQ8EWs9Mi9c3CL4wNTVLeG1-KMm_JKK2uurvb3LFs9CcdK3Y4gGJ_y86t4wEQlJFfINTDyATDJG_-F95R1bFMCqxev9dSUpj6djBN4VXWQfCGPOFF9cUca9aiFj-hyo"/>
+</div>
+<!-- Floating Accent Element -->
+<div class="absolute -bottom-4 -right-4 w-24 h-24 surface-glass rounded-3xl flex items-center justify-center shadow-lg border border-white/60">
+<span class="material-symbols-outlined text-primary text-[40px]" style="font-variation-settings: 'FILL' 1;">
+                        diversity_3
+                    </span>
+</div>
+</div>
+<!-- Text Content Section -->
+<div class="w-full text-center space-y-4 px-2">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">
+                    Meet your <span class="text-primary font-extrabold">campus</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                    Connect with random students for meaningful 3-10 minute voice chats.
+                </p>
+</div>
+<!-- Bottom Navigation & Controls -->
+<div class="w-full mt-auto pt-8 flex flex-col items-center gap-stack-gap-lg">
+<!-- Progress Dots -->
+<div class="flex items-center gap-3">
+<div class="w-8 h-2.5 rounded-full bg-primary transition-all duration-300"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-outline-variant hover:bg-outline transition-colors cursor-pointer"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-outline-variant hover:bg-outline transition-colors cursor-pointer"></div>
+</div>
+<!-- Action Button -->
+<button class="w-full py-5 px-8 rounded-2xl btn-gradient text-white font-label-md text-label-md flex items-center justify-center gap-2 group transition-all duration-200 active:scale-95" onclick="window.location.reload()">
+                    Next
+                    <span class="material-symbols-outlined text-[20px] group-hover:translate-x-1 transition-transform">
+                        arrow_forward
+                    </span>
+</button>
+<!-- Secondary Link -->
+<button class="text-on-surface-variant font-label-sm text-label-sm hover:text-primary transition-colors">
+                    Skip onboarding
+                </button>
+</div>
+</div>
+</main>
+<!-- Interactive Micro-interaction Script -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.querySelector('.surface-glass');
+            
+            // Subtle parallax effect on mouse/touch move
+            window.addEventListener('mousemove', (e) => {
+                if (window.innerWidth < 768) return;
+                const x = (e.clientX / window.innerWidth - 0.5) * 15;
+                const y = (e.clientY / window.innerHeight - 0.5) * 15;
+                container.style.transform = `perspective(1000px) rotateY(${x}deg) rotateX(${-y}deg)`;
+            });
+
+            // Reset transform when mouse leaves
+            window.addEventListener('mouseleave', () => {
+                container.style.transform = `perspective(1000px) rotateY(0deg) rotateX(0deg)`;
+            });
+
+            // Smooth scale animation on button press
+            const mainBtn = document.querySelector('.btn-gradient');
+            mainBtn.addEventListener('mousedown', () => {
+                mainBtn.style.transform = 'scale(0.96)';
+            });
+            mainBtn.addEventListener('mouseup', () => {
+                mainBtn.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body></html>

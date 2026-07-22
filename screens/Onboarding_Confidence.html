@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Campus Connect - Build Confidence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#001e2f",
+            "on-error-container": "#93000a",
+            "surface-dim": "#dadada",
+            "secondary-fixed-dim": "#d0bcff",
+            "error": "#ba1a1a",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c7c4d7",
+            "primary-fixed": "#e1e0ff",
+            "surface-variant": "#e2e2e2",
+            "primary-container": "#6063ee",
+            "surface-container": "#eeeeee",
+            "background": "#f9f9f9",
+            "secondary-fixed": "#e9ddff",
+            "surface": "#f9f9f9",
+            "surface-tint": "#494bd6",
+            "outline": "#767586",
+            "surface-container-high": "#e8e8e8",
+            "on-secondary": "#ffffff",
+            "tertiary": "#00628d",
+            "surface-bright": "#f9f9f9",
+            "on-tertiary-fixed-variant": "#004c6e",
+            "tertiary-fixed": "#c9e6ff",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed": "#23005c",
+            "on-primary": "#ffffff",
+            "secondary": "#6b38d4",
+            "tertiary-fixed-dim": "#89ceff",
+            "on-error": "#ffffff",
+            "primary": "#4648d4",
+            "surface-container-low": "#f3f3f4",
+            "inverse-primary": "#c0c1ff",
+            "primary-fixed-dim": "#c0c1ff",
+            "on-surface-variant": "#464554",
+            "on-primary-container": "#fffbff",
+            "tertiary-container": "#007cb1",
+            "on-secondary-fixed-variant": "#5516be",
+            "on-tertiary": "#ffffff",
+            "on-secondary-container": "#fffbff",
+            "inverse-surface": "#2f3131",
+            "on-background": "#1a1c1c",
+            "surface-container-highest": "#e2e2e2",
+            "inverse-on-surface": "#f0f1f1",
+            "on-surface": "#1a1c1c",
+            "on-tertiary-container": "#fcfcff",
+            "secondary-container": "#8455ef",
+            "on-primary-fixed": "#07006c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "grid-columns": "4",
+            "stack-gap-lg": "24px",
+            "stack-gap-md": "16px",
+            "stack-gap-sm": "8px",
+            "container-margin": "20px",
+            "grid-gutter": "16px"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "headline-md": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+            "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+            "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+            "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+            "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+            "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+            "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      background-color: #f9f9f9;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px 0 rgba(70, 72, 212, 0.08);
+    }
+
+    .gradient-bg {
+      background: radial-gradient(circle at 0% 0%, #e1e0ff 0%, transparent 50%),
+                  radial-gradient(circle at 100% 100%, #e9ddff 0%, transparent 50%),
+                  radial-gradient(circle at 50% 50%, #f9f9f9 0%, #f3f3f4 100%);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #4648d4 0%, #6b38d4 100%);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-gradient:active {
+      transform: scale(0.96);
+      filter: brightness(0.9);
+    }
+
+    .animate-float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .active-dot {
+      background: #4648d4;
+      width: 24px;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-container-margin">
+<!-- Main Canvas -->
+<main class="relative w-full max-w-[440px] h-[844px] flex flex-col justify-between items-center z-10">
+<!-- Top Bar (Suppressed from JSON, purely decorative for onboarding) -->
+<header class="w-full flex justify-end pt-8 px-2">
+<button class="text-on-surface-variant font-label-md text-label-md py-2 px-4 hover:opacity-70 transition-opacity">
+        Skip
+      </button>
+</header>
+<!-- Content Card -->
+<div class="glass-surface w-full flex-grow rounded-[40px] flex flex-col items-center overflow-hidden relative mb-8">
+<!-- Image Section -->
+<div class="relative w-full h-[55%] flex items-center justify-center p-8 overflow-hidden">
+<!-- Decorative Ambient Light -->
+<div class="absolute w-64 h-64 bg-primary/10 rounded-full blur-[60px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+<img alt="Confidence illustration" class="relative z-10 w-full h-full object-contain animate-float drop-shadow-2xl" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqErljyNVdK7WvIjjPMNFxXVREX6wZn5EB23NmzRnoMAkV3NtUnbQ5h0rqGZUbnKam1h8QMpltMp-otuz5O8cX034UvTx0bn0mZxXY0sroGoQuQ9piQKqgDOxTQTZvN5Vca2dnyBFLL_zNzF4lDEz4Re2etEhx2nfAG-vx9HxTTYd41HbfX68mqaAv4w4a2N0wcJC0T8hvWNg4KCuR_UMiIwHOyWGir62ybFaN3cGdt1vDJOCn4IqJiw7-puUwLuF2d5YMbQo91tU"/>
+</div>
+<!-- Text Section -->
+<div class="w-full flex-grow flex flex-col items-center px-8 text-center pb-12">
+<h1 class="text-on-surface font-headline-lg-mobile text-headline-lg-mobile mb-stack-gap-sm tracking-tight">
+          Grow your network
+        </h1>
+<p class="text-on-surface-variant font-body-md text-body-md max-w-[300px]">
+          Unlock new friendships and professional connections every day.
+        </p>
+<!-- Progress Indicator -->
+<div class="flex gap-2 mt-12 mb-auto">
+<div class="h-1.5 w-1.5 rounded-full bg-outline-variant transition-all duration-300"></div>
+<div class="h-1.5 w-1.5 rounded-full bg-outline-variant transition-all duration-300"></div>
+<div class="h-1.5 active-dot rounded-full transition-all duration-500"></div>
+</div>
+</div>
+</div>
+<!-- Actions Section -->
+<div class="w-full pb-12 px-2">
+<button class="btn-gradient w-full py-5 rounded-[24px] text-on-primary font-label-md text-label-md shadow-[0_12px_24px_rgba(70,72,212,0.25)] flex items-center justify-center gap-2 group" onclick="handleGetStarted()">
+<span>Get Started</span>
+<span class="material-symbols-outlined transition-transform duration-300 group-hover:translate-x-1">arrow_forward</span>
+</button>
+</div>
+</main>
+<!-- Atmospheric Background Elements -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none z-0">
+<div class="absolute top-[10%] left-[5%] w-72 h-72 bg-tertiary-fixed-dim/20 rounded-full blur-[100px]"></div>
+<div class="absolute bottom-[20%] right-[10%] w-96 h-96 bg-primary-fixed/30 rounded-full blur-[120px]"></div>
+</div>
+<script>
+    function handleGetStarted() {
+      // Micro-interaction: Scale the button
+      const btn = document.querySelector('.btn-gradient');
+      btn.style.transform = 'scale(0.95)';
+      
+      // Simulate transition to dashboard
+      setTimeout(() => {
+        btn.style.transform = 'scale(1)';
+        // Typically would use window.location or router here
+        console.log("Navigating to Dashboard...");
+      }, 200);
+    }
+
+    // Add a soft parallax effect to the background blobs
+    document.addEventListener('mousemove', (e) => {
+      const x = e.clientX / window.innerWidth;
+      const y = e.clientY / window.innerHeight;
+      
+      const blobs = document.querySelectorAll('.fixed > div');
+      blobs.forEach((blob, index) => {
+        const speed = (index + 1) * 20;
+        blob.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+      });
+    });
+  </script>
+</body></html>

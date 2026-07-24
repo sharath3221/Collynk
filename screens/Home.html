@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Campus Connect - Dynamic Feed</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter & Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .glass-surface {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(32px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .ambient-shadow-indigo {
+            box-shadow: 0 20px 40px -15px rgba(70, 72, 212, 0.15);
+        }
+        .status-ring {
+            padding: 2px;
+            background: linear-gradient(45deg, #4648d4, #6b38d4);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            background: radial-gradient(circle at top right, #e1e0ff 0%, #f9f9f9 50%);
+            min-height: 100vh;
+        }
+    </style>
+<!-- Design System Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary": "#00628d",
+                    "primary-fixed-dim": "#c0c1ff",
+                    "on-primary-fixed": "#07006c",
+                    "inverse-primary": "#c0c1ff",
+                    "surface": "#f9f9f9",
+                    "on-secondary-fixed": "#23005c",
+                    "surface-container-lowest": "#ffffff",
+                    "inverse-on-surface": "#f0f1f1",
+                    "on-primary-fixed-variant": "#2f2ebe",
+                    "primary": "#4648d4",
+                    "on-tertiary-fixed-variant": "#004c6e",
+                    "surface-variant": "#e2e2e2",
+                    "secondary-container": "#8455ef",
+                    "surface-tint": "#494bd6",
+                    "secondary": "#6b38d4",
+                    "on-surface": "#1a1c1c",
+                    "on-error": "#ffffff",
+                    "on-primary-container": "#fffbff",
+                    "inverse-surface": "#2f3131",
+                    "on-background": "#1a1c1c",
+                    "background": "#f9f9f9",
+                    "primary-fixed": "#e1e0ff",
+                    "on-surface-variant": "#464554",
+                    "surface-container": "#eeeeee",
+                    "error": "#ba1a1a",
+                    "tertiary-fixed-dim": "#89ceff",
+                    "surface-bright": "#f9f9f9",
+                    "on-error-container": "#93000a",
+                    "on-secondary-container": "#fffbff",
+                    "tertiary-container": "#007cb1",
+                    "primary-container": "#6063ee",
+                    "surface-dim": "#dadada",
+                    "surface-container-highest": "#e2e2e2",
+                    "secondary-fixed-dim": "#d0bcff",
+                    "secondary-fixed": "#e9ddff",
+                    "outline-variant": "#c7c4d7",
+                    "tertiary-fixed": "#c9e6ff",
+                    "outline": "#767586",
+                    "on-tertiary-container": "#fcfcff",
+                    "on-secondary": "#ffffff",
+                    "on-secondary-fixed-variant": "#5516be",
+                    "on-tertiary-fixed": "#001e2f",
+                    "error-container": "#ffdad6",
+                    "on-tertiary": "#ffffff",
+                    "surface-container-high": "#e8e8e8",
+                    "on-primary": "#ffffff",
+                    "surface-container-low": "#f3f3f4"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "2xl": "1.5rem",
+                    "3xl": "2rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "grid-gutter": "16px",
+                    "stack-gap-lg": "24px",
+                    "stack-gap-sm": "8px",
+                    "stack-gap-md": "16px",
+                    "grid-columns": "4",
+                    "container-margin": "20px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-md": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-md": ["Inter"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-md": ["22px", {"lineHeight": "28px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-on-surface pb-24">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center px-4 md:px-grid-columns w-full h-16 sticky top-0 z-50 bg-surface/60 backdrop-blur-3xl border-b border-white/20 shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A professional close-up headshot of a friendly college student in a brightly lit modern library environment. The student is smiling warmly, wearing a smart-casual navy blue sweater. The lighting is soft and high-key, emphasizing a clean, professional academic atmosphere with blurred book-filled shelves in the background, consistent with a high-end social app aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCabcRVkDwAwPdr8_e-9CIUGWBnHcojWHIdcBaRVGI7Znp454wIV_IFVDXOi0YKUgD5tRC6nfUDEbA5CaGo69WZExclVVbQl5tFfllzFakuyU-mveog8Hd45bb02QHkaBNbdG-tNAc8TrUj1bU8kNqVIIOD5RQqi1Yp0Sfwk0sOs5lw9QDis1gk8vA6PeNLbLeosAiCqeYFzdiA0psZx5mqx_7fmPkOX4RhF46L-Khx5YTdXVfq0Vy4kHBmKEaeVSz9-m6xkrlYVPw"/>
+</div>
+<h1 class="text-headline-md font-headline-md font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Campus Connect</h1>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container-low text-primary hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<main class="max-w-2xl mx-auto px-container-margin mt-stack-gap-md space-y-stack-gap-lg">
+<!-- Campus Stories / Active Clubs -->
+<section>
+<div class="flex items-center justify-between mb-stack-gap-sm px-2">
+<h2 class="font-headline-md text-headline-md text-on-surface">Campus Feed</h2>
+<button class="text-label-md font-label-md text-primary">View All</button>
+</div>
+<div class="flex gap-stack-gap-md overflow-x-auto no-scrollbar py-2">
+<!-- Story: New Post -->
+<div class="flex-shrink-0 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-16 h-16 rounded-3xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-md group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined" style="font-size: 32px;">add</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Your Story</span>
+</div>
+<!-- Club Stories -->
+<div class="flex-shrink-0 flex flex-col items-center gap-2 cursor-pointer">
+<div class="w-16 h-16 rounded-3xl p-[2px] bg-gradient-to-tr from-primary to-secondary">
+<div class="w-full h-full rounded-[22px] overflow-hidden border-2 border-surface">
+<img class="w-full h-full object-cover" data-alt="A minimalist logo for a University Robotics Club, featuring clean geometric shapes in vibrant indigo and sky blue. The background is a crisp white, and the icon sits centrally. The overall design is professional, modern, and fits seamlessly into a high-tech campus ecosystem with glassmorphic UI elements." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2HC8MPBmrPKcz1f_eM4p7brGQjpLHaRHI7RGkR-oU3SsB6BIjoCzQHdgU6k7Y_EG94bDNkAPxdbAmH3InttSafZFiRx73w8BVFU7tmcwtJrvZ7fw5GhKIDnwoJwej6j-kWrki3EXTqjp5q5hRo27H4RPhJ99bOweQULT0HKreNyRUV9ewxobJ0UVths0mhYL6ftqO0dMYx3q94ER21HR-Uh_5wNbnQEJ41kBepHL2WxZB-EyHH-37g0UIxWs9DVAuNxejx0_yv_g"/>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Robotics</span>
+</div>
+<div class="flex-shrink-0 flex flex-col items-center gap-2 cursor-pointer">
+<div class="w-16 h-16 rounded-3xl p-[2px] bg-gradient-to-tr from-primary to-secondary">
+<div class="w-full h-full rounded-[22px] overflow-hidden border-2 border-surface">
+<img class="w-full h-full object-cover" data-alt="Vibrant and energetic graphic for a Campus Dance Crew, showing stylized silhouetted figures in motion against a soft purple and pink gradient backdrop. The design is modern, social, and professional, reflecting a high-energy student organization. High-resolution textures and premium lighting effects." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwnQMXL2Lv0ovy2oNVFPHc1rcZS883I2d0IygQlBDeBtjsfu5FG0css6elo3xbW6NYCkXXvdIAzV-zyj1oX5AOH3bNA2-DJv4Vc5qXoutvDRjWXiShMQrTz4vd0rVXRLYkYGR-ul9kH139vJYYspuJlmk_PYCJmMUmo-RP3ECtMQQfnzpYUf67r6GcSpe5BKNo3VsQe-3-j2NMqzJ7rMAO18sJsgf1d22m4pXsGA-KCqgXVKpyF5qtwgq6W5d2RU16obwH8cXhjQ0"/>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Dance</span>
+</div>
+<div class="flex-shrink-0 flex flex-col items-center gap-2 cursor-pointer">
+<div class="w-16 h-16 rounded-3xl p-[2px] bg-gradient-to-tr from-primary to-secondary">
+<div class="w-full h-full rounded-[22px] overflow-hidden border-2 border-surface">
+<img class="w-full h-full object-cover" data-alt="A sophisticated emblem for a University Debating Society, featuring an icon of a gavel and an open book in deep charcoal and gold accents. The style is academic yet modern, set against a pristine white background. Elegant lighting and sharp, high-contrast details define this premium campus organization logo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRn2gEengXiHJXCiy_QmInAmFj4umgrGZD7Ad2PEh1QT1aOsmhCr6zDbfyzfS7_TyXgd_q1aOi3BUn4hajq3IO0MtMZi48cJReovb387OPeDMUNdya9ocf3h_DUmO_gIpT_Lhz3bk_-Si0-Qd1HgtszMMZ9Zcm6NTNOLqMdUxc-Jvo31lAxXqGPrqdfQx77BP5h7iGmU2Moub-oTe6jVtjbkVklijBqrX4ImtmgWz4pdkL8jVC-SUxVvVCVE-LR7Pjg3cky6cUpAo"/>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Debate</span>
+</div>
+<div class="flex-shrink-0 flex flex-col items-center gap-2 cursor-pointer">
+<div class="w-16 h-16 rounded-3xl p-[2px] bg-gradient-to-tr from-primary to-secondary">
+<div class="w-full h-full rounded-[22px] overflow-hidden border-2 border-surface">
+<img class="w-full h-full object-cover" data-alt="A professional and inviting logo for a Campus Peer Mentoring Program. The icon shows two stylized human figures connecting, rendered in a soft indigo and lavender palette. The lighting is warm and welcoming, reflecting a supportive campus community within a sleek digital interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2NGgx_DQiiTPduFmGJcx9cXMk-PdxdA2v7wxwxLa2nwam2iOKfhxkdCMZ4NM091gNeKffgGn5BCtHT3_bqRgbiHAMrir3AqPcup2Gw78pGCpFOfi6l4qC8F6fBiYC_mwMKO4XXUlwO7Vac-d1VrarExKaA0nqya0zgAP-zVSPZYcxIjz3Z15PHWM6k5ceTYSRxMLmrHwwOIj6DJNWVip_1N4mNIMB8oMntMFOHHeFoHX7aAqBs9dMV8fRtqYI_i3Ex5Vk8Ey4fQ8"/>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Mentors</span>
+</div>
+</div>
+</section>
+<!-- Create Post Section -->
+<section class="glass-card rounded-3xl p-stack-gap-md ambient-shadow-indigo transition-transform active:scale-[0.98]">
+<div class="flex gap-stack-gap-md">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary/10 flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A sharp, modern profile picture of a young male student with a kind expression, wearing a stylish denim jacket. He is standing in a brightly lit, glass-walled campus cafe. The background is softly blurred with hints of greenery and sunlight, creating a high-end, contemporary social media aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBz7FCgbCwhe8kPlv9Czxi5xs9yyK6gwKsaFVgXZhpE6dgwwYbZMte1E729AvLvDOh3tT7gAnhkpAcXQWxEdI8WpYRjIWYotXKskX5itxfmtvFD4LpzEObyFC5RK7QnoCVW6YKAOWBvI_foxHVdYK3NVVA9NPaf0qYpJ9eFkIBTsLH96FNMn7_XcMEAsR3YOYKJQwOxYa7xvdU5LUPZ0qC25oTx_-h9hYywkqpGaxr7p3zj7VTPN0mppRNMC88hWUk0f2z2zbEe538"/>
+</div>
+<div class="flex-1">
+<textarea class="w-full bg-transparent border-none focus:ring-0 placeholder:text-outline p-0 text-body-md font-body-md resize-none h-12" placeholder="What's happening on campus?" rows="2"></textarea>
+</div>
+</div>
+<div class="mt-stack-gap-md pt-stack-gap-md border-t border-white/20 flex items-center justify-between">
+<div class="flex gap-4">
+<button class="flex items-center gap-1.5 text-primary hover:bg-primary/10 px-3 py-1.5 rounded-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">image</span>
+<span class="text-label-sm font-label-sm">Photo</span>
+</button>
+<button class="flex items-center gap-1.5 text-secondary hover:bg-secondary/10 px-3 py-1.5 rounded-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">videocam</span>
+<span class="text-label-sm font-label-sm">Video</span>
+</button>
+<button class="flex items-center gap-1.5 text-tertiary hover:bg-tertiary/10 px-3 py-1.5 rounded-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">poll</span>
+<span class="text-label-sm font-label-sm">Poll</span>
+</button>
+</div>
+<button class="bg-gradient-to-r from-primary to-secondary text-white px-6 py-2 rounded-full font-label-md text-label-md shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity">
+                    Post
+                </button>
+</div>
+</section>
+<!-- University Announcements (High visibility) -->
+<section class="relative overflow-hidden rounded-3xl p-6 bg-gradient-to-br from-primary/10 to-secondary/10 border border-primary/20">
+<div class="absolute top-0 right-0 p-4 opacity-10">
+<span class="material-symbols-outlined" style="font-size: 80px;">campaign</span>
+</div>
+<div class="relative z-10 flex flex-col gap-2">
+<div class="flex items-center gap-2 text-primary font-label-md text-label-md uppercase tracking-wider">
+<span class="material-symbols-outlined text-sm">emergency_home</span>
+                    Official Announcement
+                </div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Spring Gala Tickets Now Live!</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mb-4">The most awaited event of the year is here. Grab your early bird tickets at the Student Union or via the app portal.</p>
+<div class="flex gap-3">
+<button class="bg-primary text-white px-5 py-2 rounded-2xl font-label-md text-label-md shadow-sm">Get Tickets</button>
+<button class="bg-white/50 backdrop-blur-md px-5 py-2 rounded-2xl font-label-md text-label-md text-on-surface">Dismiss</button>
+</div>
+</div>
+</section>
+<!-- Main Feed -->
+<div class="space-y-stack-gap-lg">
+<!-- Post 1: Image Post -->
+<article class="glass-card rounded-[32px] overflow-hidden ambient-shadow-indigo border border-white/30">
+<div class="p-stack-gap-md flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden status-ring">
+<img class="w-full h-full object-cover rounded-full border-2 border-surface" data-alt="A bright and vibrant profile picture of a female student with curly hair, smiling cheerfully. She is wearing a yellow sweatshirt and is positioned in a modern, sunlit university common area. The image has a clean, high-saturation, and optimistic aesthetic, characteristic of premium social platform profiles." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbtWoGdcyxKeCXjPZ2-OAcQwYm4D4hIM7C7PBRZ1qq1lCoZz8mrxDEd5EC9XOZUrmpOJYgA1-cC0xdbecS8tkPn-ERkUSLPVNK2se0DqmMKDNZdYt7w6mlSKhFfKyP34WvGOzxzP4Z1JavuLMRGWLL9flrjos4GznQpPVwnZqh4nv1QxDfhesASX_zWyYkU3RLb4J-cTJGJIfoH4xlCk6RTVtBFk-oH_SMsb5hHHlzng5JviuwKwdIXyB2fY3zXKEedcBcWjctlWY"/>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-on-surface">Alex Rivera</h4>
+<p class="text-label-sm font-label-sm text-outline">Economics • 2h ago</p>
+</div>
+</div>
+<button class="text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<div class="px-stack-gap-md pb-stack-gap-md">
+<p class="text-body-md font-body-md text-on-surface mb-stack-gap-md">Finally finished the group project for Macroeconomics! 📊 The study session at the rooftop lounge was actually productive for once. Who else is cramming for midterms?</p>
+<div class="rounded-2xl overflow-hidden aspect-video border border-white/20">
+<img class="w-full h-full object-cover" data-alt="A high-quality, editorial-style photograph of a modern, glass-walled university library at dusk. Inside, students are seen working on laptops at sleek white desks, illuminated by warm, localized lighting. Outside, the campus greenery is bathed in soft blue twilight. The composition is clean, airy, and professional, evoking a focused and premium academic atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdJJe2nlcLWrp3ZeY0ItpJcIspAWvxfmG1IvqksOIOr-19h7iS7WSpEvOT3Lq9a1hpryz79PWkWX6oFKRTPmwfVzUF3F59tnBpJF4f6gAM_jDra9ij3-kpzlSSkY1xnR4QN4r6eGPNI4T8xJm9bUheYy_SRj87dHjKU8qg_hzckSWFcW9e2GHf7nRJ0sbJiXFHl92DDacVi_XGh-cBC2nAo5VgD-StxVuduE9uPAwcL2CDVkCDBFUBT7id2eDhP79ng5vfDQMcrOw"/>
+</div>
+</div>
+<div class="px-stack-gap-md py-4 bg-surface-container-low/30 border-t border-white/10 flex items-center justify-between">
+<div class="flex items-center gap-6">
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">favorite</span>
+<span class="text-label-md font-label-md">124</span>
+</button>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">chat_bubble</span>
+<span class="text-label-md font-label-md">18</span>
+</button>
+</div>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">share</span>
+</button>
+</div>
+</article>
+<!-- Post 2: Text Only -->
+<article class="glass-card rounded-[32px] p-stack-gap-md ambient-shadow-indigo border border-white/30">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-secondary/20">
+<img class="w-full h-full object-cover" data-alt="A professional and friendly portrait of a young Computer Science student, wearing glasses and a minimalist grey hoodie. He is in a high-tech lab setting with soft neon blue accent lighting in the background. The style is modern, sharp, and perfectly suits a tech-oriented campus community app profile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNycRtXf8oLdd8Pu2X-Me2d5BLGY9bA9712F-IXEs9DrEDEi4NOGxULQy28iAWUyfn5u6EcriSdEYmJwGYRXPodb4-qWGEKSzW6uHHwFFgvyASYPtPE8DP7S-aOtNxTI7NZB8MEWSQ_6JU2ncH7FcggYYoTGPK1uKb0JI5YGNbeICYai5hHtOmEkw93jfrgI3t6cP1TU90MDsbyUSCnSZS4PPWmZpzCJKDf-6gM1vNHGZO1gS2D61GFkBsAo5K3EnvpHI3AYRfykQ"/>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-on-surface">Jordan Chen</h4>
+<p class="text-label-sm font-label-sm text-outline">Computer Science • 5h ago</p>
+</div>
+</div>
+<button class="text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<p class="text-body-lg font-body-lg text-on-surface-variant leading-relaxed">Anyone know if the Hackathon registration is still open for next weekend? Looking for a UI/UX designer to join our team! 💻✨ #CampusHack #Design</p>
+<div class="mt-6 flex items-center gap-2">
+<div class="flex -space-x-3 overflow-hidden">
+<div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-primary-fixed"></div>
+<div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-secondary-fixed"></div>
+<div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-tertiary-fixed"></div>
+</div>
+<span class="text-label-sm font-label-sm text-outline">Sarah and 4 others are interested</span>
+</div>
+<div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+<div class="flex items-center gap-6">
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">favorite</span>
+<span class="text-label-md font-label-md">42</span>
+</button>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span class="text-label-md font-label-md">12</span>
+</button>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">share</span>
+</button>
+</div>
+</article>
+<!-- Post 3: Image Post -->
+<article class="glass-card rounded-[32px] overflow-hidden ambient-shadow-indigo border border-white/30">
+<div class="p-stack-gap-md flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a female Law student in a smart blazer, standing in a historic campus courtyard with stone arches and soft ivy in the background. The lighting is natural and elegant, reflecting a prestigious and high-quality social media environment for university students." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6wZFNzg7U3AKl4CQ7XZ36AvZH8XETUPefYvNGPYus6VEAz8iERvhZV5Zsf127V5wmspHGD0B2sunqyWWlPBDKxmYX7xJpOk4SW3Cq2GfN1l57k4ASqqLwGNcx7OB9IvbAg-cIGnSqfID92ZawQ4u6rP8tkTHyTa3ZobEhTIuY4jr3ICvhr1gj11pgrS5KIPoEUJvVI_dtwHHz98ywVAEl6-9Azbt4JuKyBs4N3hU1-OkaIsnKAXUH_oSj9AfB09ntCRTM_GJLj-I"/>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-on-surface">Maya Thompson</h4>
+<p class="text-label-sm font-label-sm text-outline">Law • 8h ago</p>
+</div>
+</div>
+<button class="text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<div class="px-stack-gap-md pb-stack-gap-md">
+<p class="text-body-md font-body-md text-on-surface mb-stack-gap-md">Early morning walks to the Law library aren't so bad when the campus looks like this. 🏛️🍂</p>
+<div class="rounded-2xl overflow-hidden aspect-[4/5] border border-white/20">
+<img class="w-full h-full object-cover" data-alt="A breathtaking, cinematic shot of a university campus during autumn. Golden leaves cover the paved walkways, leading towards a majestic, ivy-clad gothic building. The sun is low, casting long, soft shadows and a warm amber glow over the entire scene. High-end architectural photography with a focus on serene academic beauty and premium visual depth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqwU7VwBC55LGPJju9y41ExkJPRYSTpsSdwmFWGsEiMgABIp1d80c7IS08QjqLzxwoe_wC0_5YF0PZ2f9R6j3hAN5qDCh89ZKiCu5DO-ptf5Q2lHt98w6A906bOwD-5pPySAMiElQqC7wMsn1JRbl6J8C7QZ4FFT5WmuBS8xNi7m1c_DDPWotZxT7PD0mDbqQsW98wImgvg5UaghgE44T-UCnTLK7X-TqcQ3lJHqi0enWU1sDbjh96BlKKosfhOKMbumcaZoBAy9Y"/>
+</div>
+</div>
+<div class="px-stack-gap-md py-4 bg-surface-container-low/30 border-t border-white/10 flex items-center justify-between">
+<div class="flex items-center gap-6">
+<button class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="text-label-md font-label-md">289</span>
+</button>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span class="text-label-md font-label-md">31</span>
+</button>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">share</span>
+</button>
+</div>
+</article>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 pb-safe px-4 bg-surface/40 backdrop-blur-2xl border-t border-white/10 shadow-[0_-4px_30px_rgba(0,0,0,0.1)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-primary relative after:content-[''] after:absolute after:-bottom-1 after:w-1 after:h-1 after:bg-primary after:rounded-full" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-label-sm font-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform duration-200 active:scale-90" href="#">
+<span class="material-symbols-outlined">rebase_edit</span>
+<span class="text-label-sm font-label-sm">Campus</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform duration-200 active:scale-90" href="#">
+<span class="material-symbols-outlined">call</span>
+<span class="text-label-sm font-label-sm">Calls</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform duration-200 active:scale-90" href="#">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span class="text-label-sm font-label-sm">Messages</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform duration-200 active:scale-90" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-label-sm font-label-sm">Profile</span>
+</a>
+</nav>
+<!-- FAB (Contextual for Home/Feed) -->
+<button class="fixed bottom-24 right-6 w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-xl shadow-primary/40 flex items-center justify-center transition-transform active:scale-90 z-40">
+<span class="material-symbols-outlined" style="font-size: 28px;">edit</span>
+</button>
+<script>
+        // Simple micro-interactions
+        document.querySelectorAll('article').forEach(card => {
+            card.addEventListener('mousedown', () => {
+                card.style.transform = 'scale(0.99)';
+                card.style.transition = 'transform 0.1s ease';
+            });
+            card.addEventListener('mouseup', () => {
+                card.style.transform = 'scale(1)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'scale(1)';
+            });
+        });
+
+        // Dynamic Active State for Nav
+        const navItems = document.querySelectorAll('nav a');
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                navItems.forEach(i => {
+                    i.classList.remove('text-primary', 'after:content-[\'\']', 'after:absolute', 'after:-bottom-1', 'after:w-1', 'after:h-1', 'after:bg-primary', 'after:rounded-full');
+                    i.classList.add('text-on-surface-variant');
+                    const icon = i.querySelector('.material-symbols-outlined');
+                    if(icon) icon.style.fontVariationSettings = "'FILL' 0";
+                });
+                item.classList.remove('text-on-surface-variant');
+                item.classList.add('text-primary', 'relative', 'after:content-[\'\']', 'after:absolute', 'after:-bottom-1', 'after:w-1', 'after:h-1', 'after:bg-primary', 'after:rounded-full');
+                const icon = item.querySelector('.material-symbols-outlined');
+                if(icon) icon.style.fontVariationSettings = "'FILL' 1";
+            });
+        });
+    </script>
+</body></html>

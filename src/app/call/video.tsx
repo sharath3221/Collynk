@@ -1,0 +1,222 @@
+import { MaterialIcons } from '@expo/vector-icons';
+import { AudioSession, LiveKitRoom, useRoomContext, VideoView } from '@livekit/react-native';
+import { Track } from 'livekit-client';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CallService } from '../../services/call.service';
+import { useAuthStore } from '../../store/useAuthStore';
+import { useMatchStore } from '../../store/useMatchStore';
+
+const CALL_DURATION_SECONDS = 300; // 5 minutes
+
+export default function VideoCallScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { matchId } = useMatchStore();
+  const { session } = useAuthStore();
+
+  const [token, setToken] = useState<string | null>(null);
+  const [wsUrl, setWsUrl] = useState<string | null>(null);
+  const [icebreaker, setIcebreaker] = useState<string>('What is your major?');
+  const [timeLeft, setTimeLeft] = useState(CALL_DURATION_SECONDS);
+
+  // Initialize Call
+  useEffect(() => {
+    async function setupCall() {
+      if (!matchId || !session?.user.id) return;
+
+      try {
+        // Fetch Token & WS URL
+        const { token: fetchedToken, wsUrl: fetchedWsUrl } = await CallService.fetchCallToken(matchId, session.user.id);
+        setToken(fetchedToken);
+        setWsUrl(fetchedWsUrl);
+
+        // Fetch Icebreaker
+        const prompt = await CallService.getRandomIcebreaker();
+        setIcebreaker(prompt);
+      } catch (error) {
+        console.error("Failed to setup call", error);
+      }
+    }
+    setupCall();
+  }, [matchId, session?.user.id]);
+
+  // Timer logic
+  useEffect(() => {
+    // Only start timer when connected (token available)
+    if (!token) return;
+
+    const timerInterval = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timerInterval);
+          handleEndCall();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timerInterval);
+  }, [token]);
+
+  const handleEndCall = () => {
+    // Navigate to feedback
+    router.replace('/call/feedback');
+  };
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  };
+
+  if (!token || !wsUrl) {
+    return (
+      <View className="flex-1 bg-surface items-center justify-center" style={{ paddingTop: insets.top }}>
+        <ActivityIndicator size="large" color="#4648d4" />
+        <Text className="text-[16px] text-outline mt-4">Connecting to secure video room...</Text>
+      </View>
+    );
+  }
+
+  // LiveKit requires AudioSession configuration on native
+  return (
+    <LiveKitRoom
+      serverUrl={wsUrl}
+      token={token}
+      connect={true}
+      audio={true}
+      video={true}
+    >
+      <CallUI
+        timeLeft={timeLeft}
+        formattedTime={formatTime(timeLeft)}
+        icebreaker={icebreaker}
+        onEndCall={handleEndCall}
+        topInset={insets.top}
+      />
+    </LiveKitRoom>
+  );
+}
+
+// Inner Component that has access to LiveKit hooks
+function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { timeLeft: number, formattedTime: string, icebreaker: string, onEndCall: () => void, topInset: number }) {
+  const room = useRoomContext();
+  const [isMuted, setIsMuted] = useState(false);
+  const [isVideoEnabled, setIsVideoEnabled] = useState(true);
+
+  // Remote Participant Video Track
+  const participants = Array.from(room.remoteParticipants.values());
+  const remoteParticipant = participants[0];
+  const remoteVideoPub = remoteParticipant?.getTrackPublication(Track.Source.Camera);
+  const remoteVideoTrack = remoteVideoPub?.videoTrack;
+
+  // Local Participant Video Track
+  const localParticipant = room.localParticipant;
+  const localVideoPub = localParticipant?.getTrackPublication(Track.Source.Camera);
+  const localVideoTrack = localVideoPub?.videoTrack;
+
+  const toggleMute = async () => {
+    if (localParticipant) {
+      if (isMuted) {
+        await localParticipant.unmuteMicrophone();
+      } else {
+        await localParticipant.muteMicrophone();
+      }
+      setIsMuted(!isMuted);
+    }
+  };
+
+  const toggleVideo = async () => {
+    if (localParticipant) {
+      if (isVideoEnabled) {
+        await localParticipant.setCameraEnabled(false);
+      } else {
+        await localParticipant.setCameraEnabled(true);
+      }
+      setIsVideoEnabled(!isVideoEnabled);
+    }
+  };
+
+  return (
+    <View className="flex-1 bg-[#1a1b1e] relative">
+      
+      {/* Remote Video (Full Screen) */}
+      <View className="absolute inset-0">
+        {remoteVideoTrack ? (
+          <VideoView videoTrack={remoteVideoTrack} style={{ flex: 1 }} />
+        ) : (
+          <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
+            <View className="w-24 h-24 bg-surface rounded-full items-center justify-center opacity-50">
+              <MaterialIcons name="person" size={48} color="#ffffff" />
+            </View>
+            <Text className="text-white mt-4 opacity-50">Waiting for video...</Text>
+          </View>
+        )}
+      </View>
+
+      {/* Local Video (Picture in Picture) */}
+      <View 
+        className="absolute w-28 h-40 bg-surface/50 rounded-2xl overflow-hidden shadow-xl border-2 border-white/20 z-10"
+        style={{ top: topInset + 16, right: 16 }}
+      >
+        {localVideoTrack && isVideoEnabled ? (
+          <VideoView videoTrack={localVideoTrack} style={{ flex: 1 }} />
+        ) : (
+          <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
+            <MaterialIcons name="videocam-off" size={24} color="#ffffff" />
+          </View>
+        )}
+      </View>
+
+      {/* Header Info */}
+      <View className="absolute w-full px-6 flex-row justify-between items-start z-10" style={{ top: topInset + 16 }}>
+        <View className="px-4 py-1.5 rounded-full bg-black/50 backdrop-blur-md self-start">
+          <Text className={`font-bold text-[16px] ${timeLeft < 60 ? 'text-error' : 'text-white'}`}>
+            {formattedTime}
+          </Text>
+        </View>
+      </View>
+
+      {/* Icebreaker Card */}
+      <View className="absolute bottom-32 left-0 right-0 px-6 z-10">
+        <View className="bg-black/40 backdrop-blur-md p-4 rounded-3xl border border-white/20">
+          <View className="flex-row items-center gap-2 mb-1">
+            <MaterialIcons name="lightbulb" size={16} color="#f59e0b" />
+            <Text className="text-[12px] font-bold text-white/70 uppercase tracking-widest">Icebreaker</Text>
+          </View>
+          <Text className="text-[16px] font-bold text-white leading-relaxed drop-shadow-md">
+            {icebreaker}
+          </Text>
+        </View>
+      </View>
+
+      {/* Controls Area */}
+      <View className="absolute bottom-10 w-full px-8 flex-row justify-between items-center z-10">
+        <TouchableOpacity
+          className={`w-14 h-14 rounded-full items-center justify-center backdrop-blur-md ${!isVideoEnabled ? 'bg-error' : 'bg-white/20'}`}
+          onPress={toggleVideo}
+        >
+          <MaterialIcons name={isVideoEnabled ? "videocam" : "videocam-off"} size={28} color="#ffffff" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="w-20 h-20 bg-error rounded-[32px] items-center justify-center shadow-xl"
+          onPress={onEndCall}
+        >
+          <MaterialIcons name="call-end" size={36} color="#ffffff" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className={`w-14 h-14 rounded-full items-center justify-center backdrop-blur-md ${isMuted ? 'bg-error' : 'bg-white/20'}`}
+          onPress={toggleMute}
+        >
+          <MaterialIcons name={isMuted ? "mic-off" : "mic"} size={28} color="#ffffff" />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}

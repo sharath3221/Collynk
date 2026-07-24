@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-surface {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .status-ring {
+            box-shadow: 0 0 0 2px #f9f9f9;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-dot {
+            box-shadow: 0 0 10px rgba(70, 72, 212, 0.4);
+        }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#f3f3f4",
+                        "surface-tint": "#494bd6",
+                        "tertiary-fixed-dim": "#89ceff",
+                        "on-primary-fixed": "#07006c",
+                        "on-tertiary-container": "#fcfcff",
+                        "tertiary": "#00628d",
+                        "on-primary-fixed-variant": "#2f2ebe",
+                        "inverse-primary": "#c0c1ff",
+                        "secondary": "#6b38d4",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "surface-variant": "#e2e2e2",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "tertiary-container": "#007cb1",
+                        "surface-dim": "#dadada",
+                        "primary": "#4648d4",
+                        "on-primary-container": "#fffbff",
+                        "surface-container-high": "#e8e8e8",
+                        "inverse-on-surface": "#f0f1f1",
+                        "tertiary-fixed": "#c9e6ff",
+                        "on-surface-variant": "#464554",
+                        "on-error-container": "#93000a",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-tertiary-fixed": "#001e2f",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed": "#23005c",
+                        "primary-fixed": "#e1e0ff",
+                        "on-secondary-container": "#fffbff",
+                        "inverse-surface": "#2f3131",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "surface-container-lowest": "#ffffff",
+                        "outline": "#767586",
+                        "primary-container": "#6063ee",
+                        "on-background": "#1a1c1c",
+                        "surface": "#f9f9f9",
+                        "outline-variant": "#c7c4d7",
+                        "surface-container": "#eeeeee",
+                        "on-surface": "#1a1c1c",
+                        "error-container": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "background": "#f9f9f9",
+                        "secondary-fixed": "#e9ddff",
+                        "on-tertiary-fixed-variant": "#004c6e",
+                        "surface-bright": "#f9f9f9",
+                        "secondary-container": "#8455ef"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-margin": "20px",
+                        "stack-gap-lg": "24px",
+                        "stack-gap-sm": "8px",
+                        "stack-gap-md": "16px",
+                        "grid-gutter": "16px",
+                        "grid-columns": "4"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "display-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "headline-md": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+                        "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-24">
+<!-- Top AppBar Component -->
+<header class="flex justify-between items-center px-5 w-full h-16 sticky top-0 z-50 bg-surface/60 backdrop-blur-3xl border-b border-white/20 shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A clean, professional portrait of a college student with a friendly expression. They have stylish glasses and are wearing a casual university hoodie. The lighting is bright and natural, reflecting a high-quality, modern social media profile aesthetic with soft background bokeh of a campus library." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf3lVLwQ0RdJTclyFdr1aK7aD-j2N30uoEE5bvcQfEHc-OFzBA6LCnocKY8g5MxTlVfmj9PQ_wdyUoomMJQnk7BSN5-LLdOMfSOnbV1Oof8-IddpUyFdfjDcnbAYVDVQQqaXqvVzNy9r_psfLmU1lpabJNyk4fuYbQGj3Uhx2enB1zTqNTayqy6YE-NKubMAm5mzL8JkO1xksEADymddZ-jY_a_6ip_ouftbbMS9lp6IAk4TuNHYiBscu115HrOVS2y-oBXTNYhZw"/>
+</div>
+<h1 class="text-headline-md font-headline-md font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Messages</h1>
+</div>
+<button class="text-on-surface-variant hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<main class="px-container-margin py-stack-gap-md space-y-stack-gap-md">
+<!-- Search Section -->
+<div class="relative w-full group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full h-12 pl-12 pr-4 rounded-xl bg-surface-container-low border-none focus:ring-2 focus:ring-primary/50 text-body-md transition-all duration-300" placeholder="Search students or groups..." type="text"/>
+</div>
+<!-- Filter Chips -->
+<div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+<button class="px-4 py-1.5 rounded-full bg-primary text-on-primary text-label-sm font-label-sm whitespace-nowrap">All Chats</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm whitespace-nowrap hover:bg-surface-variant transition-colors">Unread</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm whitespace-nowrap hover:bg-surface-variant transition-colors">Study Groups</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm whitespace-nowrap hover:bg-surface-variant transition-colors">Faculty</button>
+</div>
+<!-- Conversations List -->
+<div class="space-y-4">
+<!-- Jordan Chen -->
+<div class="glass-surface p-4 rounded-2xl flex items-center gap-4 transition-transform active:scale-95 duration-200 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-full overflow-hidden border border-white/40">
+<img class="w-full h-full object-cover" data-alt="A focused headshot of Jordan Chen, a college student with East Asian features and stylish short hair. He is wearing a smart-casual dark blue shirt. The background is a vibrant, modern co-working space with soft indigo and teal lighting, fitting a premium social networking app's high-end UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyfPijAY-2tevFJAkAPeLSLFeEKwv0-o0SvTnIYcFxegbf711ch1gApwvIOuwUDllduSLT-V-V2FiavtuhYxXeW9Sc-cZjoebS_AlK813KjZ7yxEUsDiAdS736-Sw8zWGDQ8wMPLAFlwAMX73SwK-xrl3fhTkvXxyMpv_uY7yosh-Abi7OWleVGl2ZxM0xAflOYGb4HCfHAIyt3IVZ2Or3WZN9Qnc-ZmVwuQDfKsnP-duCE8Pq7UpKjk5S1jZp6lEGSadAF3hxuis"/>
+</div>
+<div class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-green-500 border-2 border-white status-ring"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="text-body-lg font-bold text-on-surface truncate">Jordan Chen</h3>
+<span class="text-label-sm font-label-sm text-outline">10:42 AM</span>
+</div>
+<p class="text-label-sm font-label-sm text-primary mb-1">Computer Science</p>
+<div class="flex justify-between items-center gap-2">
+<p class="text-label-md font-body-md text-on-surface-variant truncate">Did you see the latest assignment notes for AI?</p>
+<div class="w-2.5 h-2.5 rounded-full bg-secondary active-dot flex-shrink-0"></div>
+</div>
+</div>
+</div>
+<!-- Maya Thompson -->
+<div class="glass-surface p-4 rounded-2xl flex items-center gap-4 transition-transform active:scale-95 duration-200 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-full overflow-hidden border border-white/40">
+<img class="w-full h-full object-cover" data-alt="A vibrant and energetic portrait of Maya Thompson, a student with long curly hair and a warm smile. She is wearing an artistic patterned scarf. The background is a brightly lit art studio with canvases and colorful paints, rendered in a high-key, modern aesthetic with soft shadows and premium depth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHct8DnDHW3dEsGw6zxI9VLqbCJEx20PdgZDHTy4Xvvq7EJBxXbvIcJZ1-U3DLBXE0c_969g31qtNiGTPoY1vmHUodwln0cc2U9YQ2hFC0mHp-9CppPV05I6bIulvAnEjp2v7TKwtKP0SPC_Swc3w9sXUYQP0AorlFqDVe-5Lzz5t1VCaJRw9fN-UKDm9HkGxaDOdYxHUakAxcXhZEezv-PSXNgR7mmJ4psk8JsBcRJngW-uVFmCAGdqoisojzmhLYagHHmJW9gQ0"/>
+</div>
+<div class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-green-500 border-2 border-white status-ring"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="text-body-lg font-bold text-on-surface truncate">Maya Thompson</h3>
+<span class="text-label-sm font-label-sm text-outline">Yesterday</span>
+</div>
+<p class="text-label-sm font-label-sm text-secondary mb-1">Fine Arts</p>
+<div class="flex justify-between items-center gap-2">
+<p class="text-label-md font-body-md text-on-surface-variant truncate">The gallery opening starts at 6 PM tomorrow. Don't forget!</p>
+<div class="w-2.5 h-2.5 rounded-full bg-secondary active-dot flex-shrink-0"></div>
+</div>
+</div>
+</div>
+<!-- Alex Rivera -->
+<div class="glass-surface p-4 rounded-2xl flex items-center gap-4 opacity-80 transition-transform active:scale-95 duration-200 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-full overflow-hidden border border-white/40 grayscale-[0.2]">
+<img class="w-full h-full object-cover" data-alt="A portrait of Alex Rivera, a college student with a friendly and approachable look. He has short brown hair and is wearing a classic grey sweatshirt. The background is a soft-focus university courtyard with sunlight filtering through trees, designed with an airy and professional glassmorphic UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqIEifBlP4OowSeTlHN0QEvI1lEjGBx5d9R8fivpf3l58X5Y3-IhVujQug0Ld-oohFVW-8B25R1EORbfTjXSepksO1nh_ahY2vfi3f7IrL-6eLX40DQJo78hRUtpm8cMHxUdoKN90bA6E4AKsJBZ8GZXITRNIz8QpH0G6mWReKR8l0FGgAFLRdAU2-FMzsJBobeCGgpVppWvEoynOh-JLcwmzRTpqorwaGZkrwDPax4XXOQwkqAPbwFRKUn2vdeQRznZ3NDzMjVAg"/>
+</div>
+<div class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-slate-400 border-2 border-white status-ring"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="text-body-lg font-bold text-on-surface truncate">Alex Rivera</h3>
+<span class="text-label-sm font-label-sm text-outline">Mon</span>
+</div>
+<p class="text-label-sm font-label-sm text-tertiary mb-1">Architecture</p>
+<div class="flex justify-between items-center gap-2">
+<p class="text-label-md font-body-md text-on-surface-variant truncate">Sent you the floor plan draft for the project.</p>
+</div>
+</div>
+</div>
+<!-- Sarah Jenkins -->
+<div class="glass-surface p-4 rounded-2xl flex items-center gap-4 transition-transform active:scale-95 duration-200 cursor-pointer">
+<div class="relative flex-shrink-0">
+<div class="w-14 h-14 rounded-full overflow-hidden border border-white/40">
+<img class="w-full h-full object-cover" data-alt="Close-up portrait of Sarah Jenkins, a student with a bright and intellectual look, wearing modern circular glasses. The setting is a cozy campus cafe with warm ambient lighting and a shallow depth of field. The style is polished, vibrant, and perfectly aligned with a premium social app interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2MP3R73dD0IimGt0YUnfIzQjocc3WqxX7_E3gWae0B1-B-IY0tUbdAd8LF-tafkZ8GiqD2T_nBi29gtyTLV4t8AiR_bc-WB_qvZMm-ZzXOWGE72YurOjMQFiIjfc-qtQvMuRqxb4i_qj40LFc_H2_2j7jUMPelzL4XRLPyw6qkLoaw6h-4npwwsSnI0Lzge9R18K3vOFdXiXkkyic_xDS3kIKpBKqNDXD3av3LIkc538GiiJNM6VOXDsjaYL6_NwPjGD_0IZTIHQ"/>
+</div>
+<div class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-green-500 border-2 border-white status-ring"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="text-body-lg font-bold text-on-surface truncate">Sarah Jenkins</h3>
+<span class="text-label-sm font-label-sm text-outline">Oct 12</span>
+</div>
+<p class="text-label-sm font-label-sm text-primary mb-1">Economics</p>
+<div class="flex justify-between items-center gap-2">
+<p class="text-label-md font-body-md text-on-surface-variant truncate">That was a great study session. Thanks for the help!</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB -->
+<button class="fixed right-6 bottom-24 w-14 h-14 rounded-full bg-gradient-to-br from-primary to-secondary text-on-primary shadow-lg flex items-center justify-center transition-transform hover:scale-110 active:scale-95 z-40">
+<span class="material-symbols-outlined text-3xl">chat_bubble</span>
+</button>
+<!-- Bottom Navigation Bar Component -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 pb-safe px-4 bg-surface/40 backdrop-blur-2xl border-t border-white/10 shadow-[0_-4px_30px_rgba(0,0,0,0.1)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform duration-200 scale-90" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-label-sm font-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform duration-200 scale-90" href="#">
+<span class="material-symbols-outlined">rebase_edit</span>
+<span class="text-label-sm font-label-sm">Campus</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform duration-200 scale-90" href="#">
+<span class="material-symbols-outlined">call</span>
+<span class="text-label-sm font-label-sm">Calls</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary relative after:content-[''] after:absolute after:-bottom-1 after:w-1 after:h-1 after:bg-primary after:rounded-full transition-transform duration-200 scale-90" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+<span class="text-label-sm font-label-sm">Messages</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-transform duration-200 scale-90" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-label-sm font-label-sm">Profile</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions for the message items
+        document.querySelectorAll('.glass-surface').forEach(item => {
+            item.addEventListener('touchstart', () => {
+                item.style.backgroundColor = 'rgba(255, 255, 255, 0.6)';
+            });
+            item.addEventListener('touchend', () => {
+                setTimeout(() => {
+                    item.style.backgroundColor = 'rgba(255, 255, 255, 0.4)';
+                }, 100);
+            });
+        });
+
+        // Hide FAB on scroll down, show on scroll up
+        let lastScrollTop = 0;
+        const fab = document.querySelector('button.fixed');
+        window.addEventListener('scroll', () => {
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            if (scrollTop > lastScrollTop) {
+                fab.style.transform = 'scale(0)';
+            } else {
+                fab.style.transform = 'scale(1)';
+            }
+            lastScrollTop = scrollTop;
+        });
+    </script>
+</body></html>

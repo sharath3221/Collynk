@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Profile - Alex Rivera</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-fixed-variant": "#2f2ebe",
+                    "on-error": "#ffffff",
+                    "outline": "#767586",
+                    "on-primary-fixed": "#07006c",
+                    "on-tertiary-container": "#fcfcff",
+                    "on-primary-container": "#fffbff",
+                    "error-container": "#ffdad6",
+                    "secondary": "#6b38d4",
+                    "outline-variant": "#c7c4d7",
+                    "secondary-fixed": "#e9ddff",
+                    "on-primary": "#ffffff",
+                    "on-background": "#1a1c1c",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-fixed-dim": "#89ceff",
+                    "surface-container-low": "#f3f3f4",
+                    "secondary-fixed-dim": "#d0bcff",
+                    "on-surface": "#1a1c1c",
+                    "secondary-container": "#8455ef",
+                    "surface": "#f9f9f9",
+                    "surface-container": "#eeeeee",
+                    "error": "#ba1a1a",
+                    "primary-fixed": "#e1e0ff",
+                    "on-secondary-fixed-variant": "#5516be",
+                    "on-secondary": "#ffffff",
+                    "surface-container-high": "#e8e8e8",
+                    "on-tertiary-fixed": "#001e2f",
+                    "inverse-surface": "#2f3131",
+                    "inverse-on-surface": "#f0f1f1",
+                    "background": "#f9f9f9",
+                    "primary-container": "#6063ee",
+                    "on-tertiary": "#ffffff",
+                    "tertiary": "#00628d",
+                    "primary-fixed-dim": "#c0c1ff",
+                    "on-error-container": "#93000a",
+                    "surface-dim": "#dadada",
+                    "surface-container-highest": "#e2e2e2",
+                    "surface-bright": "#f9f9f9",
+                    "on-surface-variant": "#464554",
+                    "inverse-primary": "#c0c1ff",
+                    "surface-tint": "#494bd6",
+                    "tertiary-fixed": "#c9e6ff",
+                    "on-tertiary-fixed-variant": "#004c6e",
+                    "on-secondary-container": "#fffbff",
+                    "surface-variant": "#e2e2e2",
+                    "primary": "#4648d4",
+                    "tertiary-container": "#007cb1",
+                    "on-secondary-fixed": "#23005c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "xxl": "24px",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-gap-md": "16px",
+                    "stack-gap-sm": "8px",
+                    "grid-gutter": "16px",
+                    "stack-gap-lg": "24px",
+                    "container-margin": "20px",
+                    "grid-columns": "4"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "body-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9f9f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .surface-glass {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-dot::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: currentColor;
+            border-radius: 50%;
+        }
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scroll-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="text-on-surface antialiased pb-32">
+<!-- Top App Bar -->
+<header class="flex justify-between items-center px-5 w-full h-16 sticky top-0 z-50 bg-surface/60 backdrop-blur-3xl border-b border-white/20 shadow-sm">
+<div class="flex items-center gap-3">
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined text-on-surface-variant">settings</span>
+</button>
+</div>
+<h1 class="text-headline-md font-headline-md font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Campus Connect</h1>
+<div class="flex items-center gap-3">
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container hover:opacity-80 transition-opacity relative">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-white"></span>
+</button>
+</div>
+</header>
+<main class="px-5 space-y-6 pt-6">
+<!-- Hero Section / Profile Card -->
+<section class="relative w-full h-64 flex items-end">
+<!-- Background Animated Shader Placeholder -->
+<div class="absolute inset-0 rounded-xxl overflow-hidden">
+
+<div class="absolute inset-0 bg-gradient-to-b from-transparent to-surface/80"></div>
+</div>
+<div class="surface-glass p-6 rounded-xxl w-full flex flex-col items-center gap-4 relative z-10 shadow-lg mb-[-24px] mx-2">
+<div class="relative">
+<img class="w-24 h-24 rounded-full border-4 border-white shadow-xl object-cover" data-alt="A professional and friendly headshot of a Hispanic young adult man named Alex Rivera. He has short dark hair, a warm smile, and is wearing a clean, modern navy blue sweater. The background is a soft-focus campus setting with warm, golden hour lighting and lush green foliage, matching a premium, clean social app aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8CfEAfF0vGa54d5aa5GZddXMnIjxL24wf-M4ZMyhP5Vv7zozmGN9guSfGoJNDstX0Vu770i9-mp-_1huAMR-J3WrU7vzj_UH_-BErX3CcE4IwtH63ZiVlHHx41rutTlYIgKRq7e6mAZUw79YIeNO9pk6SdvHnrisPEmU1mboL_8EmA7mjrbev8OnaLWZA0EdkVCuuGALg1crl6OqGunGYTR3EXjJkWBcA1eotaX0ZtIjp3_0IWQCdRLCfL9Rv5vVbQgKRSPPs1NY"/>
+<div class="absolute bottom-1 right-1 w-6 h-6 bg-sky-400 border-4 border-white rounded-full" title="Online"></div>
+</div>
+<div class="text-center">
+<h2 class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface">Alex Rivera</h2>
+<p class="text-label-md font-label-md text-primary font-semibold tracking-wide uppercase">Computer Science • Year 3</p>
+</div>
+</div>
+</section>
+<!-- Bio Section -->
+<section class="pt-8 space-y-2">
+<h3 class="text-label-md font-label-md text-outline-variant uppercase tracking-widest px-2">About</h3>
+<div class="surface-glass p-5 rounded-xxl shadow-sm">
+<p class="text-body-md font-body-md text-on-surface-variant leading-relaxed">
+                    Passionate about AI ethics and building community. Always looking for a good study group or a coffee chat about tech.
+                </p>
+</div>
+</section>
+<!-- Interests Chips -->
+<section class="space-y-4">
+<h3 class="text-label-md font-label-md text-outline-variant uppercase tracking-widest px-2">Interests</h3>
+<div class="flex flex-wrap gap-3">
+<span class="px-5 py-2.5 bg-primary/10 text-primary rounded-full text-label-md font-label-md border border-primary/5">AI</span>
+<span class="px-5 py-2.5 bg-secondary/10 text-secondary rounded-full text-label-md font-label-md border border-secondary/5">Web3</span>
+<span class="px-5 py-2.5 bg-tertiary-container/20 text-tertiary-container rounded-full text-label-md font-label-md border border-tertiary-container/5">Music</span>
+<span class="px-5 py-2.5 bg-on-secondary-fixed-variant/10 text-on-secondary-fixed-variant rounded-full text-label-md font-label-md border border-on-secondary-fixed-variant/5">Hiking</span>
+</div>
+</section>
+<!-- Saved Events Section -->
+<section class="space-y-4">
+<div class="flex justify-between items-center px-2">
+<h3 class="text-label-md font-label-md text-outline-variant uppercase tracking-widest">Saved Events</h3>
+<button class="text-label-md font-label-md text-primary font-bold">View all</button>
+</div>
+<div class="flex gap-4 overflow-x-auto scroll-hide pb-2 -mx-5 px-5">
+<!-- Event Card 1 -->
+<div class="min-w-[280px] surface-glass rounded-xxl overflow-hidden shadow-sm hover:scale-[0.98] transition-transform duration-200">
+<div class="h-32 w-full bg-cover bg-center" data-alt="A futuristic and sophisticated digital art visualization of AI neural networks glowing in vibrant indigo and purple neon lights. The scene suggests a high-tech university workshop environment with sleek, minimalist furniture and soft ambient lighting, conveying a professional and innovative educational atmosphere." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuADKJegb84MKnuYp8IQswauh-ep4XBcaHQviOfLrgx1uTZn-JtLvD5SjKwokZt9WZarwIwLXt_FfKtumCpdXpI5T_1r4qCjhA5ro3snBVvkkdHT1S6JdwJu9ntvNhQGYMBv4c6-3gZknTISte0rvgMhOz5DBGE84m7-qQSi7nzMSI2zJpLWdUi2QWcSTvlrdzkyUdZPBHImsl4NBCMqgDVKRhhyw1_-2ZUmPWrAgHjV-SMxW1jJwGLg2_nmqMRyDXM11g9XhxgXNJI')">
+</div>
+<div class="p-4 space-y-2">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span class="text-label-sm font-label-sm">Oct 24 • 4:00 PM</span>
+</div>
+<h4 class="text-body-lg font-headline-md leading-tight text-on-surface">Advanced AI Ethics Workshop</h4>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+<span class="text-label-sm font-label-sm">Tech Hall Room 402</span>
+</div>
+</div>
+</div>
+<!-- Event Card 2 -->
+<div class="min-w-[280px] surface-glass rounded-xxl overflow-hidden shadow-sm hover:scale-[0.98] transition-transform duration-200">
+<div class="h-32 w-full bg-cover bg-center" data-alt="A dynamic and energetic photo of a campus hackathon. Groups of diverse students are collaborating intensely on laptops in a modern, open-concept lounge area. Colorful led strips accent the walls, and the atmosphere is buzzing with creative energy and bright, modern lighting that fits a premium social app vibe." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBKKP7mz3stjTCSUDa8rxZzX05xa-uQLlK03tPBpoi5p9ffjYNpzddwQ2wQ_6rB99qd9n6Zf2dGS01N3LFecfYjNVfCVFYO1Qp-mpgMUyHxvp3XskeA1rSHFs2VN0YxA3haSxz0ylYx_JJRjEO9YP-rOwP8D9J1at1Ss0NIjmZee76AWXKAx492pZJBb-i42N60irCnr6_TrIUet1GJsEPKoQky3_zua7zBnGLc25RaRhHV8BEUS3q6jn1FFZE1yXtLB1JstlMZXFs')">
+</div>
+<div class="p-4 space-y-2">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span class="text-label-sm font-label-sm">Nov 12 • 9:00 AM</span>
+</div>
+<h4 class="text-body-lg font-headline-md leading-tight text-on-surface">Campus Hackathon</h4>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+<span class="text-label-sm font-label-sm">Student Union Center</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Sign Out Button -->
+<section class="pt-6">
+<button class="w-full py-4 px-6 border-2 border-outline-variant text-on-surface-variant rounded-xxl font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined">logout</span>
+                Sign Out
+            </button>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 pb-safe px-4 bg-surface/40 backdrop-blur-2xl border-t border-white/10 shadow-[0_-4px_30px_rgba(0,0,0,0.1)] rounded-t-xl">
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined">home</span>
+<span class="text-label-sm font-label-sm">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined">rebase_edit</span>
+<span class="text-label-sm font-label-sm">Campus</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined">call</span>
+<span class="text-label-sm font-label-sm">Calls</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span class="text-label-sm font-label-sm">Messages</span>
+</button>
+<!-- Profile Tab Active -->
+<button class="flex flex-col items-center justify-center text-primary relative after:content-[''] after:absolute after:-bottom-1 after:w-1 after:h-1 after:bg-primary after:rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="text-label-sm font-label-sm">Profile</span>
+</button>
+</nav>
+<script>
+        // Micro-interactions for buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('touchstart', () => {
+                btn.style.transform = 'scale(0.96)';
+            });
+            btn.addEventListener('touchend', () => {
+                btn.style.transform = 'scale(1)';
+            });
+        });
+
+        // Horizontal scroll animation for events
+        const scrollContainer = document.querySelector('.overflow-x-auto');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        scrollContainer.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - scrollContainer.offsetLeft;
+            scrollLeft = scrollContainer.scrollLeft;
+        });
+        scrollContainer.addEventListener('mouseleave', () => {
+            isDown = false;
+        });
+        scrollContainer.addEventListener('mouseup', () => {
+            isDown = false;
+        });
+        scrollContainer.addEventListener('mousemove', (e) => {
+            if(!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - scrollContainer.offsetLeft;
+            const walk = (x - startX) * 2;
+            scrollContainer.scrollLeft = scrollLeft - walk;
+        });
+    </script>
+</body></html>

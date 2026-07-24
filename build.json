@@ -1,0 +1,48 @@
+{
+  "id": "86c29f4b-5d3c-4000-961b-6949df8d0b1c",
+  "status": "ERRORED",
+  "platform": "ANDROID",
+  "error": {
+    "errorCode": "EAS_BUILD_UNKNOWN_GRADLE_ERROR",
+    "message": "Gradle build failed with unknown error. See logs for the \"Run gradlew\" phase for more information."
+  },
+  "artifacts": {},
+  "fingerprint": {
+    "id": "019f8d32-a577-723c-aec4-076b4192c416",
+    "hash": "13962212fe38628f4fccc53f29bbf296d5e67ae3"
+  },
+  "initiatingActor": {
+    "id": "cf6ee9ac-ff88-4831-b562-3156dc51d8e7",
+    "displayName": "sharath3221"
+  },
+  "logFiles": [
+    "https://storage.googleapis.com/eas-workflows-production/logs/4ea9ac04-230d-4b19-b4a3-647fcad9a3a3/86c29f4b-5d3c-4000-961b-6949df8d0b1c/2026-07-23T04%3A18%3A58Z-604dbfae-890f-4df8-9863-a3d630c753cd.txt?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=www-production%40exponentjs.iam.gserviceaccount.com%2F20260723%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260723T042009Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=26e1923df4c852f94588ccd3efd426e72eca75caf94da0a2dd432cd754d0d468bcd4ce835207eae07710b8ad29f29f29d313aadd9e79ab42da74225675671af407b7d86c11357408fa82b08e3a664144e341e0dabd128698a9ff3b37f5924ed0e5dcca0e1b83fb7fec940b01313a5a386893503bf8f459aa39abfeae622c9dbe1413e5a777b8fb7b293213f3ffd7077017d0c079abf45096d2727cdc93d559d5d3a8f5c8c74ae6eee320ad93768cedf0d9c40e395118c624e797f68d887a3170eecf212d39f9f22537a27140b7deec3d2e514ee071c6908dddd155e4f9762311b2577bb7630a93a6916211eaa2489c6b8ca62345ab4b7e949365b40a71fabf1c"
+  ],
+  "project": {
+    "id": "4ea9ac04-230d-4b19-b4a3-647fcad9a3a3",
+    "name": "temp-app",
+    "slug": "temp-app",
+    "ownerAccount": {
+      "id": "b7872192-d4eb-4c6b-8dd8-fb5959588827",
+      "name": "sharath3221"
+    }
+  },
+  "distribution": "INTERNAL",
+  "buildProfile": "development",
+  "sdkVersion": "57.0.0",
+  "appVersion": "1.0.0",
+  "appBuildVersion": "1",
+  "gitCommitHash": "703a43a2d8c8df30e67a92f35b1408761f8917e8",
+  "gitCommitMessage": "Initial commit from Stitch UI project",
+  "priority": "NORMAL",
+  "createdAt": "2026-07-23T04:18:54.416Z",
+  "updatedAt": "2026-07-23T04:21:10.998Z",
+  "completedAt": "2026-07-23T04:21:10.827Z",
+  "expirationDate": "2026-08-06T04:18:54.444Z",
+  "isForIosSimulator": false,
+  "metrics": {
+    "buildWaitTime": 3682,
+    "buildQueueTime": 4750,
+    "buildDuration": 127979
+  }
+}

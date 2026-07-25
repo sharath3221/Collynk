@@ -118,8 +118,8 @@ export default function VideoCallScreen() {
 // Inner Component that has access to LiveKit hooks
 function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { timeLeft: number, formattedTime: string, icebreaker: string, onEndCall: () => void, topInset: number }) {
   const room = useRoomContext();
-  const [isMuted, setIsMuted] = useState(false);
-  const [isVideoEnabled, setIsVideoEnabled] = useState(true);
+  const [isToggling, setIsToggling] = useState(false);
+  const [tracksUpdated, setTracksUpdated] = useState(0);
 
   // End call if the other participant leaves
   useEffect(() => {
@@ -179,8 +179,10 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   const localParticipant = room.localParticipant;
   const localVideoPub = localParticipant?.getTrackPublication(Track.Source.Camera);
   const localVideoTrack = localVideoPub?.videoTrack;
-
-  const [isToggling, setIsToggling] = useState(false);
+  
+  // Always derive exact true state from LiveKit, NEVER use React state that can go out of sync
+  const isVideoEnabled = localParticipant?.isCameraEnabled ?? false;
+  const isMuted = !localParticipant?.isMicrophoneEnabled ?? true;
 
   const toggleMute = async () => {
     if (localParticipant && !isToggling) {
@@ -188,7 +190,6 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
       try {
         const newMutedState = !isMuted;
         await localParticipant.setMicrophoneEnabled(!newMutedState);
-        setIsMuted(newMutedState);
       } catch (error) {
         console.log("Failed to toggle mute:", error);
       } finally {
@@ -203,7 +204,6 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
       try {
         const newVideoState = !isVideoEnabled;
         await localParticipant.setCameraEnabled(newVideoState);
-        setIsVideoEnabled(newVideoState);
       } catch (error) {
         console.log("Failed to toggle video:", error);
       } finally {

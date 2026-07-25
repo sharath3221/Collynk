@@ -60,6 +60,6 @@ app.get('/health', (req, res) => {
   res.status(200).send('OK');
 });
 
-app.listen(port, () => {
-  console.log(`LiveKit Backend Server listening at http://localhost:${port}`);
+app.listen(port, '0.0.0.0', () => {
+  console.log(`LiveKit Backend Server listening at port ${port}`);
 });

@@ -1,10 +1,15 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { AccessToken } = require('livekit-server-sdk');
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = parseInt(process.env.PORT) || 3000;
+
+console.log(`[STARTUP] PORT env var: ${process.env.PORT}`);
+console.log(`[STARTUP] Using port: ${port}`);
+console.log(`[STARTUP] LIVEKIT_API_KEY set: ${!!process.env.LIVEKIT_API_KEY}`);
+console.log(`[STARTUP] LIVEKIT_API_SECRET set: ${!!process.env.LIVEKIT_API_SECRET}`);
+console.log(`[STARTUP] LIVEKIT_URL set: ${!!process.env.LIVEKIT_URL}`);
 
 app.use(cors());
 app.use(express.json());

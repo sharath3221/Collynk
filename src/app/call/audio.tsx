@@ -133,12 +133,9 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
 
   const toggleMute = async () => {
     if (room.localParticipant) {
-      if (isMuted) {
-        await room.localParticipant.unmuteMicrophone();
-      } else {
-        await room.localParticipant.muteMicrophone();
-      }
-      setIsMuted(!isMuted);
+      const newMutedState = !isMuted;
+      await room.localParticipant.setMicrophoneEnabled(!newMutedState);
+      setIsMuted(newMutedState);
     }
   };
 

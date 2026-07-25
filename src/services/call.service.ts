@@ -11,25 +11,37 @@ export const CallService = {
    * securely via a Supabase Edge Function.
    */
   async fetchCallToken(matchId: string, userId: string): Promise<CallTokenResponse> {
-    const { data, error } = await supabase.functions.invoke('get-livekit-token', {
-      body: { 
-        roomName: matchId, 
-        participantName: userId 
-      }
-    });
+    const backendUrl = process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL || 'http://localhost:3000';
+    
+    try {
+      const response = await fetch(`${backendUrl}/get-livekit-token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          roomName: matchId,
+          participantName: userId,
+        }),
+      });
 
-    if (error) {
+      if (!response.ok) {
+        throw new Error(`Server returned ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (!data.token || !data.wsUrl) {
+        throw new Error('Invalid response from token service');
+      }
+      
+      return {
+        token: data.token,
+        wsUrl: data.wsUrl,
+      };
+    } catch (error) {
       throw new Error(`Failed to get call token: ${error.message}`);
     }
-
-    if (!data.token || !data.wsUrl) {
-      throw new Error('Invalid response from token service');
-    }
-    
-    return {
-      token: data.token,
-      wsUrl: data.wsUrl,
-    };
   },
 
   /**

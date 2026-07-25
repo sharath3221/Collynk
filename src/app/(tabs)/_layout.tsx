@@ -2,14 +2,19 @@ import { Tabs } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
+import { useColorScheme } from 'nativewind';
+
 export default function TabLayout() {
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: 'rgba(249, 249, 249, 0.9)',
-          borderTopColor: 'rgba(0,0,0,0.1)',
+          backgroundColor: isDark ? 'rgba(18, 18, 18, 0.9)' : 'rgba(249, 249, 249, 0.9)',
+          borderTopColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
           height: 80,
           paddingBottom: 25,
           paddingTop: 10,
@@ -19,8 +24,8 @@ export default function TabLayout() {
           right: 0,
           elevation: 0,
         },
-        tabBarActiveTintColor: '#4648d4',
-        tabBarInactiveTintColor: '#464554',
+        tabBarActiveTintColor: isDark ? '#bec2ff' : '#4648d4',
+        tabBarInactiveTintColor: isDark ? '#938f99' : '#464554',
       }}
     >
       <Tabs.Screen

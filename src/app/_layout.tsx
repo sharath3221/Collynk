@@ -2,9 +2,15 @@ import '../global.css';
 import { useEffect, useState } from 'react';
 import { DarkTheme, DefaultTheme, ThemeProvider, Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme, View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, Image, Text } from 'react-native';
+import { useColorScheme } from 'nativewind';
 import { useAuthStore } from '../store/useAuthStore';
 import { useProfileStore } from '../store/useProfileStore';
+
+import { registerGlobals } from '@livekit/react-native';
+
+// Initialize WebRTC globals for LiveKit
+registerGlobals();
 
 // Hide splash screen when ready
 SplashScreen.preventAutoHideAsync();
@@ -62,10 +68,22 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     }
   }, [session, profile, authLoading, profileLoading, isReady, segments, router]);
 
+  // Hide native splash immediately so our custom one shows
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
+
   if (authLoading || !isReady || (session && profileLoading)) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#f9f9f9', alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color="#4648d4" />
+      <View style={{ flex: 1, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+        <Image 
+          source={require('../../assets/images/logo.png')} 
+          style={{ width: 200, height: 200, resizeMode: 'contain' }} 
+        />
+        <Text style={{ marginTop: 24, fontSize: 18, fontWeight: 'bold', color: '#4648d4', letterSpacing: 2 }}>
+          talk .connect .grow
+        </Text>
+        <ActivityIndicator size="small" color="#4648d4" style={{ marginTop: 24 }} />
       </View>
     );
   }
@@ -74,10 +92,11 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const { colorScheme } = useColorScheme();
+  const theme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
   
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={theme}>
       <AuthGuard>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(auth)" />

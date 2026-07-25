@@ -148,12 +148,14 @@ export default function CampusScreen() {
       {/* TopAppBar */}
       <View className="flex-row justify-between items-center px-5 w-full h-16 bg-surface/80 border-b border-surface-variant z-40">
         <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-full bg-surface-container overflow-hidden border-2 border-white">
-            <Image source={{ uri: DEFAULT_CLUB_LOGO }} className="w-full h-full" />
-          </View>
+          <Image 
+            source={require('../../../assets/images/logo.png')} 
+            style={{ width: 32, height: 32, borderRadius: 16 }}
+            resizeMode="contain"
+          />
           <Text className="text-[22px] font-bold text-primary">Campus Connect</Text>
         </View>
-        <TouchableOpacity className="w-10 h-10 items-center justify-center rounded-full bg-white/50 text-primary">
+        <TouchableOpacity className="w-10 h-10 items-center justify-center rounded-full bg-surface-container-high text-primary">
           <MaterialIcons name="notifications" size={24} color="#4648d4" />
         </TouchableOpacity>
       </View>
@@ -172,7 +174,7 @@ export default function CampusScreen() {
                 <TouchableOpacity className="px-5 py-2 rounded-full bg-primary shadow-sm">
                   <Text className="text-white font-bold text-[14px]">All Discoveries</Text>
                 </TouchableOpacity>
-                <TouchableOpacity className="px-5 py-2 rounded-full bg-white border border-outline-variant/30">
+                <TouchableOpacity className="px-5 py-2 rounded-full bg-surface border border-outline-variant/30">
                   <Text className="text-on-surface-variant font-bold text-[14px]">My RSVPs</Text>
                 </TouchableOpacity>
               </View>
@@ -198,7 +200,7 @@ export default function CampusScreen() {
                       const rsvpCount = event.event_rsvps?.[0]?.count || 0;
 
                       return (
-                        <TouchableOpacity key={event.id} className="w-[280px] bg-white rounded-3xl overflow-hidden shadow-sm border border-surface-variant">
+                        <TouchableOpacity key={event.id} className="w-[280px] bg-surface-container-lowest rounded-3xl overflow-hidden shadow-sm border border-surface-variant">
                           <View className="h-40 relative">
                             <Image source={{ uri: event.image_url || DEFAULT_EVENT_IMAGE }} className="w-full h-full" />
                           </View>
@@ -251,7 +253,7 @@ export default function CampusScreen() {
               ) : (
                 <View className="space-y-4 gap-4">
                   {clubs.map((club) => (
-                    <TouchableOpacity key={club.id} className="flex-row items-center gap-4 p-4 bg-white rounded-2xl shadow-sm border border-surface-variant">
+                    <TouchableOpacity key={club.id} className="flex-row items-center gap-4 p-4 bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-variant">
                       <View className="w-14 h-14 rounded-2xl bg-primary items-center justify-center overflow-hidden">
                         {club.logo_url ? (
                           <Image source={{ uri: club.logo_url }} className="w-full h-full" />
@@ -280,7 +282,7 @@ export default function CampusScreen() {
       {isFabMenuOpen && (
         <View className="absolute bottom-48 right-6 items-end space-y-3 z-50">
           <TouchableOpacity 
-            className="flex-row items-center gap-3 bg-white px-4 py-3 rounded-full shadow-lg border border-surface-variant mb-2"
+            className="flex-row items-center gap-3 bg-surface-container-highest px-4 py-3 rounded-full shadow-lg border border-surface-variant mb-2"
             onPress={() => {
               setIsFabMenuOpen(false);
               router.push('/campus/create-event');
@@ -292,7 +294,7 @@ export default function CampusScreen() {
             </View>
           </TouchableOpacity>
           <TouchableOpacity 
-            className="flex-row items-center gap-3 bg-white px-4 py-3 rounded-full shadow-lg border border-surface-variant"
+            className="flex-row items-center gap-3 bg-surface-container-highest px-4 py-3 rounded-full shadow-lg border border-surface-variant"
             onPress={() => {
               setIsFabMenuOpen(false);
               router.push('/campus/create-club');

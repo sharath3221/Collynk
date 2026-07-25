@@ -68,9 +68,11 @@ export default function MessagesScreen() {
       {/* Top App Bar */}
       <View className="flex-row justify-between items-center px-5 w-full h-16 bg-surface/80 border-b border-surface-variant z-50">
         <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20 bg-surface-variant items-center justify-center">
-            <MaterialIcons name="person" size={24} color="#767586" />
-          </View>
+          <Image 
+            source={require('../../../assets/images/logo.png')} 
+            style={{ width: 32, height: 32, borderRadius: 16 }}
+            resizeMode="contain"
+          />
           <Text className="text-[22px] font-bold text-primary">Messages</Text>
         </View>
         <TouchableOpacity>
@@ -123,7 +125,7 @@ export default function MessagesScreen() {
                 <TouchableOpacity 
                   key={group.id}
                   onPress={() => router.push(`/chat/${group.id}`)}
-                  className="bg-white/40 p-4 rounded-2xl flex-row items-center gap-4 border border-white/20 mb-3"
+                  className="bg-surface-container/40 p-4 rounded-2xl flex-row items-center gap-4 border border-outline-variant/20 mb-3"
                 >
                   <View className="relative flex-shrink-0">
                     <View className="w-14 h-14 rounded-full overflow-hidden border border-white/40 bg-surface-variant items-center justify-center">

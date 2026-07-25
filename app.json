@@ -1,31 +1,30 @@
 {
   "expo": {
-    "name": "CampusConnect",
-    "slug": "temp-app",
+    "name": "Campus Connect",
+    "slug": "campus-connect",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo.png",
     "scheme": "tempapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Campus Connect requires microphone access for voice calls."
+        "NSMicrophoneUsageDescription": "Campus Connect requires microphone access for voice calls.",
+        "NSCameraUsageDescription": "Campus Connect requires camera access for video calls."
       },
       "bundleIdentifier": "com.campusconnect.app"
     },
     "android": {
       "package": "com.campusconnect.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/logo.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.CAMERA"
       ]
     },
     "web": {
@@ -37,16 +36,16 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/images/logo.png",
+          "imageWidth": 200
         }
       ],
       [
         "@livekit/react-native-expo-plugin",
         {
-          "microphonePermission": "Campus Connect requires microphone access for voice calls.",
-          "cameraPermission": false
+          "microphonePermission": "Campus Connect requires microphone access for voice and video calls.",
+          "cameraPermission": "Campus Connect requires camera access for video calls."
         }
       ],
       [

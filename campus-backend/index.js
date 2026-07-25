@@ -1,0 +1,65 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const { AccessToken } = require('livekit-server-sdk');
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+
+app.post('/get-livekit-token', async (req, res) => {
+  try {
+    const { roomName, participantName } = req.body;
+
+    if (!roomName || !participantName) {
+      return res.status(400).json({ error: 'roomName and participantName are required' });
+    }
+
+    const apiKey = process.env.LIVEKIT_API_KEY;
+    const apiSecret = process.env.LIVEKIT_API_SECRET;
+    const wsUrl = process.env.LIVEKIT_URL;
+
+    if (!apiKey || !apiSecret || !wsUrl) {
+      return res.status(500).json({ error: 'LiveKit credentials are not configured on the server' });
+    }
+
+    const jwt = require('jsonwebtoken');
+
+    const token = jwt.sign(
+      {
+        video: {
+          roomJoin: true,
+          room: roomName,
+          canPublish: true,
+          canSubscribe: true,
+        },
+      },
+      apiSecret,
+      {
+        issuer: apiKey,
+        subject: participantName,
+        notBefore: 0, // Bypass time skew checks (handles OS clock set to future)
+        expiresIn: '10y', // Set huge expiration to handle clock skew
+      }
+    );
+
+    res.status(200).json({ 
+      token: token, 
+      wsUrl: wsUrl 
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Health check endpoint for Render/Railway
+app.get('/health', (req, res) => {
+  res.status(200).send('OK');
+});
+
+app.listen(port, () => {
+  console.log(`LiveKit Backend Server listening at http://localhost:${port}`);
+});

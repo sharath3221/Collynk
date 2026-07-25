@@ -137,17 +137,11 @@ export default function HomeScreen() {
       {/* TopAppBar */}
       <View className="flex-row justify-between items-center px-4 w-full h-16 bg-surface/80 border-b border-surface-variant z-50">
         <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20 bg-surface-variant items-center justify-center">
-            {profile?.avatar_url ? (
-              <Image
-                source={{ uri: profile.avatar_url }}
-                className="w-full h-full"
-                resizeMode="cover"
-              />
-            ) : (
-              <Text className="text-on-surface-variant font-bold">{profile?.name?.charAt(0)?.toUpperCase() || 'U'}</Text>
-            )}
-          </View>
+          <Image 
+            source={require('../../../assets/images/logo.png')} 
+            style={{ width: 32, height: 32, borderRadius: 16 }}
+            resizeMode="contain"
+          />
           <Text className="text-[22px] font-bold text-primary">Campus Connect</Text>
         </View>
         <TouchableOpacity className="w-10 h-10 items-center justify-center rounded-full bg-surface-container-low text-primary">
@@ -288,8 +282,8 @@ export default function HomeScreen() {
             <Text className="text-[22px] font-bold text-white mb-2">Spring Gala Tickets!</Text>
             <Text className="text-[16px] text-white/90 mb-4">The most awaited event of the year is here. Grab your early bird tickets at the Student Union.</Text>
             <View className="flex-row gap-3">
-              <TouchableOpacity className="bg-white px-5 py-2 rounded-[16px]">
-                <Text className="text-primary font-bold">Get Tickets</Text>
+              <TouchableOpacity className="bg-surface-container-lowest px-5 py-2 rounded-[16px]">
+                <Text className="text-primary font-bold text-[14px]">Get Tickets</Text>
               </TouchableOpacity>
             </View>
           </View>

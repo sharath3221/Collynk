@@ -48,13 +48,13 @@ serve(async (req) => {
       canSubscribe: true,
     })
 
-    const token = await at.toJwt()
-
     return new Response(
-      JSON.stringify({ token, wsUrl }),
+      JSON.stringify({ 
+        token: await at.toJwt(),
+        wsUrl: wsUrl 
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     )
-
   } catch (error) {
     return new Response(
       JSON.stringify({ error: error.message }),

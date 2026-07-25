@@ -2,7 +2,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { AudioSession, LiveKitRoom, useRoomContext } from '@livekit/react-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallService } from '../../services/call.service';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -27,6 +27,14 @@ export default function VoiceCallScreen() {
       if (!matchId || !session?.user.id) return;
 
       try {
+        if (Platform.OS === 'android') {
+          await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.RECORD_AUDIO
+          );
+        }
+        
+        await AudioSession.startAudioSession();
+        
         // Fetch Token & WS URL
         const { token: fetchedToken, wsUrl: fetchedWsUrl } = await CallService.fetchCallToken(matchId, session.user.id);
         setToken(fetchedToken);
@@ -40,6 +48,10 @@ export default function VoiceCallScreen() {
       }
     }
     setupCall();
+
+    return () => {
+      AudioSession.stopAudioSession();
+    };
   }, [matchId, session?.user.id]);
 
   // Timer logic
@@ -107,17 +119,26 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   const [isMuted, setIsMuted] = useState(false);
   const [isSpeaker, setIsSpeaker] = useState(false); // Simulated state for MVP
 
+  // End call if the other participant leaves
+  useEffect(() => {
+    const handleParticipantDisconnected = () => {
+      onEndCall();
+    };
+    room.on('participantDisconnected', handleParticipantDisconnected);
+    
+    return () => {
+      room.off('participantDisconnected', handleParticipantDisconnected);
+    };
+  }, [room, onEndCall]);
+
   const toggleMute = async () => {
     if (room.localParticipant) {
-      const audioTrack = room.localParticipant.getTrackPublication(AudioSession.Track.Source.Microphone);
-      if (audioTrack) {
-        if (isMuted) {
-          await room.localParticipant.unmuteMicrophone();
-        } else {
-          await room.localParticipant.muteMicrophone();
-        }
-        setIsMuted(!isMuted);
+      if (isMuted) {
+        await room.localParticipant.unmuteMicrophone();
+      } else {
+        await room.localParticipant.muteMicrophone();
       }
+      setIsMuted(!isMuted);
     }
   };
 

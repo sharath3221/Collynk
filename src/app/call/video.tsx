@@ -3,7 +3,7 @@ import { AudioSession, LiveKitRoom, useRoomContext, VideoView } from '@livekit/r
 import { Track } from 'livekit-client';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallService } from '../../services/call.service';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -28,6 +28,15 @@ export default function VideoCallScreen() {
       if (!matchId || !session?.user.id) return;
 
       try {
+        if (Platform.OS === 'android') {
+          await PermissionsAndroid.requestMultiple([
+            PermissionsAndroid.PERMISSIONS.CAMERA,
+            PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+          ]);
+        }
+        
+        await AudioSession.startAudioSession();
+        
         // Fetch Token & WS URL
         const { token: fetchedToken, wsUrl: fetchedWsUrl } = await CallService.fetchCallToken(matchId, session.user.id);
         setToken(fetchedToken);
@@ -41,6 +50,10 @@ export default function VideoCallScreen() {
       }
     }
     setupCall();
+
+    return () => {
+      AudioSession.stopAudioSession();
+    };
   }, [matchId, session?.user.id]);
 
   // Timer logic
@@ -107,6 +120,18 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   const room = useRoomContext();
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
+
+  // End call if the other participant leaves
+  useEffect(() => {
+    const handleParticipantDisconnected = () => {
+      onEndCall();
+    };
+    room.on('participantDisconnected', handleParticipantDisconnected);
+    
+    return () => {
+      room.off('participantDisconnected', handleParticipantDisconnected);
+    };
+  }, [room, onEndCall]);
 
   // Remote Participant Video Track
   const participants = Array.from(room.remoteParticipants.values());

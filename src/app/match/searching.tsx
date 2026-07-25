@@ -45,9 +45,9 @@ export default function SearchingScreen() {
 
         {/* Radar Animation Placeholder */}
         <View className="relative w-48 h-48 items-center justify-center mb-10">
-          <View className="absolute w-full h-full bg-primary/10 rounded-full border border-primary/20" />
-          <View className="absolute w-3/4 h-3/4 bg-primary/20 rounded-full" />
-          <View className="absolute w-1/2 h-1/2 bg-primary/30 rounded-full items-center justify-center">
+          <View className="absolute w-full h-full bg-[#4648d4]/10 rounded-full border border-[#4648d4]/20" />
+          <View className="absolute w-3/4 h-3/4 bg-[#4648d4]/20 rounded-full" />
+          <View className="absolute w-1/2 h-1/2 bg-[#4648d4]/30 rounded-full items-center justify-center">
             <MaterialIcons name="radar" size={48} color="#4648d4" />
           </View>
         </View>

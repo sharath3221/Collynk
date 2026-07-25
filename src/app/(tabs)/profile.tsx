@@ -33,17 +33,19 @@ export default function ProfileScreen() {
       {/* Top App Bar */}
       <View className="flex-row justify-between items-center px-5 w-full h-16 bg-surface/80 border-b border-surface-variant z-50">
         <View className="flex-row items-center gap-3">
-          <TouchableOpacity className="w-10 h-10 rounded-full items-center justify-center bg-surface-container">
-            <MaterialIcons name="settings" size={24} color="#767586" />
-          </TouchableOpacity>
+          <Image 
+            source={require('../../../assets/images/logo.png')} 
+            style={{ width: 32, height: 32, borderRadius: 16 }}
+            resizeMode="contain"
+          />
+          <Text className="text-[22px] font-bold text-primary">Campus Connect</Text>
         </View>
-        <Text className="text-[22px] font-bold text-primary">Campus Connect</Text>
         <View className="flex-row items-center gap-3">
           <TouchableOpacity 
-            className="px-4 py-2 rounded-full bg-primary/10"
-            onPress={() => router.push('/profile/edit')}
+            className="w-10 h-10 rounded-full items-center justify-center bg-surface-container"
+            onPress={() => router.push('/settings')}
           >
-            <Text className="text-primary font-bold text-[14px]">Edit Profile</Text>
+            <MaterialIcons name="settings" size={24} color="#767586" />
           </TouchableOpacity>
         </View>
       </View>
@@ -52,37 +54,32 @@ export default function ProfileScreen() {
         <View className="px-5 space-y-6 pt-6">
           
           {/* Hero Section / Profile Card */}
-          <View className="relative w-full flex items-center justify-end" style={{ height: 260 }}>
-            <View className="absolute inset-0 rounded-[24px] overflow-hidden bg-primary/10">
-               <View className="absolute inset-0 bg-white/20" />
+          <View className="w-full flex items-center bg-surface-container-low p-6 rounded-[24px] shadow-sm border border-surface-variant z-10">
+            <View className="relative">
+              {profile.avatar_url ? (
+                <Image 
+                  source={{ uri: profile.avatar_url }} 
+                  className="w-24 h-24 rounded-full border-4 border-white shadow-xl bg-surface-variant"
+                />
+              ) : (
+                <View className="w-24 h-24 rounded-full border-4 border-white shadow-xl bg-surface-variant items-center justify-center">
+                  <Text className="text-3xl font-bold text-on-surface-variant">{profile.name.charAt(0).toUpperCase()}</Text>
+                </View>
+              )}
+              <View className="absolute bottom-1 right-1 w-6 h-6 bg-sky-400 border-4 border-white rounded-full" />
             </View>
-            <View className="bg-white/60 p-6 rounded-[24px] w-full items-center gap-4 shadow-lg border border-white/20 z-10 mb-[-24px] mx-2">
-              <View className="relative">
-                {profile.avatar_url ? (
-                  <Image 
-                    source={{ uri: profile.avatar_url }} 
-                    className="w-24 h-24 rounded-full border-4 border-white shadow-xl bg-surface-variant"
-                  />
-                ) : (
-                  <View className="w-24 h-24 rounded-full border-4 border-white shadow-xl bg-surface-variant items-center justify-center">
-                    <Text className="text-3xl font-bold text-on-surface-variant">{profile.name.charAt(0).toUpperCase()}</Text>
-                  </View>
-                )}
-                <View className="absolute bottom-1 right-1 w-6 h-6 bg-sky-400 border-4 border-white rounded-full" />
-              </View>
-              <View className="items-center">
-                <Text className="text-[26px] font-bold text-on-surface">{profile.name}</Text>
-                <Text className="text-[14px] font-semibold text-primary tracking-wide uppercase mt-1">
-                  {profile.department} • Year {profile.year}
-                </Text>
-              </View>
+            <View className="items-center mt-4">
+              <Text className="text-[26px] font-bold text-on-surface">{profile.name}</Text>
+              <Text className="text-[14px] font-semibold text-primary tracking-wide uppercase mt-1">
+                {profile.department} • Year {profile.year}
+              </Text>
             </View>
           </View>
 
           {/* Bio Section */}
           <View className="pt-10 space-y-2">
             <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Campus</Text>
-            <View className="bg-white/50 p-5 rounded-[24px] shadow-sm border border-white/20 space-y-3">
+            <View className="bg-surface-container/50 p-5 rounded-[24px] shadow-sm border border-outline-variant/20 space-y-3">
               <View className="flex-row items-center gap-3">
                 <MaterialIcons name="school" size={20} color="#4648d4" />
                 <Text className="text-[16px] font-bold text-on-surface-variant">{profile.college_name}</Text>
@@ -111,17 +108,6 @@ export default function ProfileScreen() {
                 );
               })}
             </View>
-          </View>
-
-          {/* Sign Out Button */}
-          <View className="pt-6">
-            <TouchableOpacity 
-              className="w-full py-4 px-6 border-2 border-error/50 rounded-[24px] flex-row items-center justify-center gap-2 bg-error/5"
-              onPress={() => supabase.auth.signOut()}
-            >
-              <MaterialIcons name="logout" size={24} color="#ba1a1a" />
-              <Text className="font-bold text-[14px] text-error">Sign Out</Text>
-            </TouchableOpacity>
           </View>
 
         </View>

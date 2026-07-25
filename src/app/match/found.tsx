@@ -11,8 +11,8 @@ export default function MatchFoundScreen() {
   useEffect(() => {
     // Navigate to the appropriate call screen after a short delay
     const timer = setTimeout(() => {
-      // Pass the matchId to the call room if needed in the future
-      router.replace(`/call/${callType}`);
+      const type = callType || 'audio';
+      router.replace(`/call/${type}`);
     }, 2000);
 
     return () => clearTimeout(timer);

@@ -56,17 +56,15 @@ export default function VideoCallScreen() {
     };
   }, [matchId, session?.user.id]);
 
-  // Timer logic
+  // Timer logic — navigate OUTSIDE the state updater to avoid setState-in-render
   useEffect(() => {
-    // Only start timer when connected (token available)
     if (!token) return;
 
     const timerInterval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timerInterval);
-          handleEndCall();
-          return 0;
+          return 0; // Only update state here, never call navigate inside updater
         }
         return prev - 1;
       });
@@ -75,8 +73,14 @@ export default function VideoCallScreen() {
     return () => clearInterval(timerInterval);
   }, [token]);
 
+  // Watch timeLeft separately and navigate when it hits 0
+  useEffect(() => {
+    if (timeLeft === 0) {
+      handleEndCall();
+    }
+  }, [timeLeft]);
+
   const handleEndCall = () => {
-    // Navigate to feedback
     router.replace('/call/feedback');
   };
 

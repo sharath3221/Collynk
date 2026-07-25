@@ -162,22 +162,35 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   const localVideoPub = localParticipant?.getTrackPublication(Track.Source.Camera);
   const localVideoTrack = localVideoPub?.videoTrack;
 
+  const [isToggling, setIsToggling] = useState(false);
+
   const toggleMute = async () => {
-    if (localParticipant) {
-      const newMutedState = !isMuted;
-      await localParticipant.setMicrophoneEnabled(!newMutedState);
-      setIsMuted(newMutedState);
+    if (localParticipant && !isToggling) {
+      setIsToggling(true);
+      try {
+        const newMutedState = !isMuted;
+        await localParticipant.setMicrophoneEnabled(!newMutedState);
+        setIsMuted(newMutedState);
+      } catch (error) {
+        console.error("Failed to toggle mute:", error);
+      } finally {
+        setIsToggling(false);
+      }
     }
   };
 
   const toggleVideo = async () => {
-    if (localParticipant) {
-      if (isVideoEnabled) {
-        await localParticipant.setCameraEnabled(false);
-      } else {
-        await localParticipant.setCameraEnabled(true);
+    if (localParticipant && !isToggling) {
+      setIsToggling(true);
+      try {
+        const newVideoState = !isVideoEnabled;
+        await localParticipant.setCameraEnabled(newVideoState);
+        setIsVideoEnabled(newVideoState);
+      } catch (error) {
+        console.error("Failed to toggle video:", error);
+      } finally {
+        setIsToggling(false);
       }
-      setIsVideoEnabled(!isVideoEnabled);
     }
   };
 

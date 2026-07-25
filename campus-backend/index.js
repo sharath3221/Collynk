@@ -9,6 +9,10 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+app.get('/', (req, res) => {
+  res.status(200).json({ status: 'Campus Connect Backend is running!' });
+});
+
 app.post('/get-livekit-token', async (req, res) => {
   try {
     const { roomName, participantName } = req.body;

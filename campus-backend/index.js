@@ -2,6 +2,16 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 
+// Catch any unhandled errors so we can see them in Railway logs
+process.on('uncaughtException', (err) => {
+  console.error('[CRASH] Uncaught Exception:', err);
+  process.exit(1);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[CRASH] Unhandled Rejection:', reason);
+  process.exit(1);
+});
+
 const app = express();
 const port = parseInt(process.env.PORT) || 3000;
 

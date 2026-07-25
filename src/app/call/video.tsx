@@ -1,9 +1,25 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { AudioSession, LiveKitRoom, useRoomContext, useLocalParticipant, useTracks, VideoTrack, isTrackReference, useConnectionState } from '@livekit/react-native';
+import {
+  AudioSession,
+  LiveKitRoom,
+  useRoomContext,
+  useLocalParticipant,
+  useTracks,
+  VideoTrack,
+  isTrackReference,
+  useConnectionState,
+} from '@livekit/react-native';
 import { Track, ConnectionState } from 'livekit-client';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, PermissionsAndroid, Platform } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Text,
+  TouchableOpacity,
+  View,
+  PermissionsAndroid,
+  Platform,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallService } from '../../services/call.service';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -21,12 +37,12 @@ export default function VideoCallScreen() {
   const [wsUrl, setWsUrl] = useState<string | null>(null);
   const [icebreaker, setIcebreaker] = useState<string>('What is your major?');
   const [timeLeft, setTimeLeft] = useState(CALL_DURATION_SECONDS);
+  const hasNavigated = useRef(false);
 
   // Initialize Call
   useEffect(() => {
     async function setupCall() {
       if (!matchId || !session?.user.id) return;
-
       try {
         if (Platform.OS === 'android') {
           await PermissionsAndroid.requestMultiple([
@@ -34,72 +50,50 @@ export default function VideoCallScreen() {
             PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
           ]);
         }
-        
         await AudioSession.startAudioSession();
-        
-        // Fetch Token & WS URL
         const { token: fetchedToken, wsUrl: fetchedWsUrl } = await CallService.fetchCallToken(matchId, session.user.id);
         setToken(fetchedToken);
         setWsUrl(fetchedWsUrl);
-
-        // Fetch Icebreaker
         const prompt = await CallService.getRandomIcebreaker();
         setIcebreaker(prompt);
       } catch (error) {
-        console.error("Failed to setup call", error);
+        console.error('Failed to setup call', error);
       }
     }
     setupCall();
-
-    return () => {
-      AudioSession.stopAudioSession();
-    };
+    return () => { AudioSession.stopAudioSession(); };
   }, [matchId, session?.user.id]);
 
-  // Timer logic — navigate OUTSIDE the state updater to avoid setState-in-render
-  useEffect(() => {
-    if (!token) return;
-
-    const timerInterval = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerInterval);
-          return 0; // Only update state here, never call navigate inside updater
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timerInterval);
-  }, [token]);
-
-  // Watch timeLeft separately and navigate when it hits 0
-  useEffect(() => {
-    if (timeLeft === 0) {
-      handleEndCall();
-    }
-  }, [timeLeft]);
-
   const handleEndCall = () => {
+    if (hasNavigated.current) return;
+    hasNavigated.current = true;
     router.replace('/call/feedback');
   };
 
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${s < 10 ? '0' : ''}${s}`;
-  };
+  // Timer — navigate via separate effect, never inside state updater
+  useEffect(() => {
+    if (!token) return;
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [token]);
+
+  useEffect(() => {
+    if (timeLeft === 0) handleEndCall();
+  }, [timeLeft]);
+
+  const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
 
   if (!token || !wsUrl) {
     return (
-      <View className="flex-1 bg-surface items-center justify-center" style={{ paddingTop: insets.top }}>
+      <View style={{ flex: 1, backgroundColor: '#1a1b1e', alignItems: 'center', justifyContent: 'center', paddingTop: insets.top }}>
         <ActivityIndicator size="large" color="#4648d4" />
-        <Text className="text-[16px] text-outline mt-4">Connecting to secure video room...</Text>
+        <Text style={{ color: '#888', marginTop: 16, fontSize: 16 }}>Connecting to secure video room...</Text>
       </View>
     );
   }
 
-  // LiveKit requires AudioSession configuration on native
   return (
     <LiveKitRoom
       serverUrl={wsUrl}
@@ -119,152 +113,128 @@ export default function VideoCallScreen() {
   );
 }
 
-// Inner Component that has access to LiveKit hooks
-function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { timeLeft: number, formattedTime: string, icebreaker: string, onEndCall: () => void, topInset: number }) {
+function CallUI({
+  timeLeft,
+  formattedTime,
+  icebreaker,
+  onEndCall,
+  topInset,
+}: {
+  timeLeft: number;
+  formattedTime: string;
+  icebreaker: string;
+  onEndCall: () => void;
+  topInset: number;
+}) {
   const room = useRoomContext();
-  // End call if the other participant leaves
-  useEffect(() => {
-    const handleParticipantDisconnected = () => {
-      onEndCall();
-    };
-    room.on('participantDisconnected', handleParticipantDisconnected);
-    
-    return () => {
-      room.off('participantDisconnected', handleParticipantDisconnected);
-    };
-  }, [room, onEndCall]);
-
   const connectionState = useConnectionState();
   const isConnected = connectionState === ConnectionState.Connected;
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
-  const cameraTracks = useTracks([Track.Source.Camera]);
 
-  // Track References
+  // Get ALL camera tracks including local unpublished placeholders
+  const cameraTracks = useTracks(
+    [{ source: Track.Source.Camera, withPlaceholder: true }],
+    { onlySubscribed: false }
+  );
+
   const localTrackRef = cameraTracks.find((t) => t.participant.isLocal);
   const remoteTrackRef = cameraTracks.find((t) => !t.participant.isLocal);
 
-  // Derive explicit states based on publication properties to guarantee sync
   const isVideoEnabled = isCameraEnabled;
   const isMuted = !isMicrophoneEnabled;
-  
   const [isToggling, setIsToggling] = useState(false);
-  const [localVideoSize, setLocalVideoSize] = useState({ width: 0, height: 0 });
-  const [remoteVideoSize, setRemoteVideoSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    room.on('participantDisconnected', onEndCall);
+    return () => { room.off('participantDisconnected', onEndCall); };
+  }, [room, onEndCall]);
 
   const toggleMute = async () => {
-    if (localParticipant && !isToggling) {
-      setIsToggling(true);
-      try {
-        const newMutedState = !isMuted;
-        await localParticipant.setMicrophoneEnabled(!newMutedState);
-      } catch (error) {
-        console.log("Failed to toggle mute:", error);
-      } finally {
-        setIsToggling(false);
-      }
-    }
+    if (!localParticipant || isToggling) return;
+    setIsToggling(true);
+    try { await localParticipant.setMicrophoneEnabled(isMuted); }
+    catch (e) { console.log('Mute toggle error:', e); }
+    finally { setIsToggling(false); }
   };
 
   const toggleVideo = async () => {
-    if (localParticipant && !isToggling) {
-      setIsToggling(true);
-      try {
-        const newVideoState = !isVideoEnabled;
-        await localParticipant.setCameraEnabled(newVideoState);
-      } catch (error) {
-        console.log("Failed to toggle video:", error);
-      } finally {
-        setIsToggling(false);
-      }
-    }
+    if (!localParticipant || isToggling) return;
+    setIsToggling(true);
+    try { await localParticipant.setCameraEnabled(!isVideoEnabled); }
+    catch (e) { console.log('Video toggle error:', e); }
+    finally { setIsToggling(false); }
   };
 
   return (
-    <View className="flex-1 bg-[#1a1b1e]">
-      
-      {/* Remote Video (Top Half) */}
-      <View
-        className="flex-1 bg-black relative"
-        style={{ paddingTop: topInset }}
-        onLayout={(e) => setRemoteVideoSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
-      >
-        {isConnected && remoteTrackRef && isTrackReference(remoteTrackRef) && remoteVideoSize.width > 0 ? (
-          <VideoTrack
-            trackRef={remoteTrackRef}
-            style={StyleSheet.absoluteFillObject}
-          />
+    <View style={{ flex: 1, backgroundColor: '#1a1b1e' }}>
+
+      {/* ── Remote Video (Top Half) ── */}
+      <View style={{ flex: 1, backgroundColor: '#000', paddingTop: topInset }}>
+        {isConnected && remoteTrackRef && isTrackReference(remoteTrackRef) ? (
+          <VideoTrack trackRef={remoteTrackRef} style={{ flex: 1 }} />
         ) : (
-          <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
-            <View className="w-24 h-24 bg-surface rounded-full items-center justify-center opacity-50">
-              <MaterialIcons name="person" size={48} color="#ffffff" />
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a1b1e' }}>
+            <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#2a2b2e', alignItems: 'center', justifyContent: 'center', opacity: 0.5 }}>
+              <MaterialIcons name="person" size={48} color="#fff" />
             </View>
-            <Text className="text-white mt-4 opacity-50">Waiting for partner...</Text>
+            <Text style={{ color: '#fff', marginTop: 16, opacity: 0.5 }}>Waiting for partner...</Text>
           </View>
         )}
-
-        {/* Header Info Over Remote Video */}
-        <View className="absolute w-full px-6 flex-row justify-between items-start z-10 pointer-events-none" style={{ top: topInset + 16 }}>
-          <View className="px-4 py-1.5 rounded-full bg-black/50 backdrop-blur-md self-start">
-            <Text className={`font-bold text-[16px] ${timeLeft < 60 ? 'text-error' : 'text-white'}`}>
+        {/* Timer overlay */}
+        <View style={{ position: 'absolute', top: topInset + 16, left: 24 }}>
+          <View style={{ paddingHorizontal: 16, paddingVertical: 6, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.5)' }}>
+            <Text style={{ fontWeight: 'bold', fontSize: 16, color: timeLeft < 60 ? '#ef4444' : '#fff' }}>
               {formattedTime}
             </Text>
           </View>
         </View>
       </View>
 
-      {/* Divider */}
-      <View className="h-1 w-full bg-black z-20 shadow-xl" />
+      {/* ── Divider ── */}
+      <View style={{ height: 2, backgroundColor: '#000' }} />
 
-      {/* Local Video (Bottom Half) */}
-      <View
-        className="flex-1 bg-black relative"
-        onLayout={(e) => setLocalVideoSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
-      >
-        {isConnected && localTrackRef && isTrackReference(localTrackRef) && localVideoSize.width > 0 ? (
-          <VideoTrack
-            trackRef={localTrackRef}
-            style={StyleSheet.absoluteFillObject}
-          />
+      {/* ── Local Video (Bottom Half) ── */}
+      <View style={{ flex: 1, backgroundColor: '#000' }}>
+        {isConnected && localTrackRef && isTrackReference(localTrackRef) ? (
+          <VideoTrack trackRef={localTrackRef} style={{ flex: 1 }} mirror={true} />
         ) : (
-          <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
-            <MaterialIcons name="videocam-off" size={64} color="#ffffff" opacity={0.5} />
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a1b1e' }}>
+            <MaterialIcons name="videocam-off" size={64} color="#ffffff" style={{ opacity: 0.5 }} />
           </View>
         )}
 
         {/* Icebreaker Card */}
-        <View className="absolute top-4 left-0 right-0 px-6 z-10 pointer-events-none">
-          <View className="bg-black/40 backdrop-blur-md p-4 rounded-3xl border border-white/20">
-            <View className="flex-row items-center gap-2 mb-1">
+        <View style={{ position: 'absolute', top: 16, left: 24, right: 24 }} pointerEvents="none">
+          <View style={{ backgroundColor: 'rgba(0,0,0,0.5)', padding: 16, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
               <MaterialIcons name="lightbulb" size={16} color="#f59e0b" />
-              <Text className="text-[12px] font-bold text-white/70 uppercase tracking-widest">Icebreaker</Text>
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: 'rgba(255,255,255,0.6)', letterSpacing: 2 }}>ICEBREAKER</Text>
             </View>
-            <Text className="text-[16px] font-bold text-white leading-relaxed drop-shadow-md">
-              {icebreaker}
-            </Text>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#fff', lineHeight: 24 }}>{icebreaker}</Text>
           </View>
         </View>
 
-        {/* Controls Area */}
-        <View className="absolute bottom-10 w-full px-8 flex-row justify-between items-center z-10">
+        {/* Controls */}
+        <View style={{ position: 'absolute', bottom: 40, left: 0, right: 0, paddingHorizontal: 32, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <TouchableOpacity
-            className={`w-14 h-14 rounded-full items-center justify-center backdrop-blur-md ${!isVideoEnabled ? 'bg-error' : 'bg-white/20'}`}
+            style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: !isVideoEnabled ? '#ef4444' : 'rgba(255,255,255,0.2)' }}
             onPress={toggleVideo}
           >
-            <MaterialIcons name={isVideoEnabled ? "videocam" : "videocam-off"} size={28} color="#ffffff" />
+            <MaterialIcons name={isVideoEnabled ? 'videocam' : 'videocam-off'} size={28} color="#fff" />
           </TouchableOpacity>
 
           <TouchableOpacity
-            className="w-20 h-20 bg-error rounded-[32px] items-center justify-center shadow-xl"
+            style={{ width: 80, height: 80, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ef4444' }}
             onPress={onEndCall}
           >
-            <MaterialIcons name="call-end" size={36} color="#ffffff" />
+            <MaterialIcons name="call-end" size={36} color="#fff" />
           </TouchableOpacity>
 
           <TouchableOpacity
-            className={`w-14 h-14 rounded-full items-center justify-center backdrop-blur-md ${isMuted ? 'bg-error' : 'bg-white/20'}`}
+            style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: isMuted ? '#ef4444' : 'rgba(255,255,255,0.2)' }}
             onPress={toggleMute}
           >
-            <MaterialIcons name={isMuted ? "mic-off" : "mic"} size={28} color="#ffffff" />
+            <MaterialIcons name={isMuted ? 'mic-off' : 'mic'} size={28} color="#fff" />
           </TouchableOpacity>
         </View>
       </View>

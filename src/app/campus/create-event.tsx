@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Switch, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Switch, Image, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +24,9 @@ export default function CreateEventScreen() {
   const [price, setPrice] = useState('');
   
   const [isCollegeExclusive, setIsCollegeExclusive] = useState(false);
+  
+  const [eventDate, setEventDate] = useState(new Date(Date.now() + 86400000)); // Default to tomorrow
+  const [showDatePicker, setShowDatePicker] = useState(false);
   
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
@@ -68,6 +72,15 @@ export default function CreateEventScreen() {
     }
   };
 
+  const onDateChange = (event: any, selectedDate?: Date) => {
+    if (Platform.OS === 'android') {
+      setShowDatePicker(false);
+    }
+    if (selectedDate) {
+      setEventDate(selectedDate);
+    }
+  };
+
   const handleSubmit = async () => {
     if (!title.trim() || !location.trim() || !selectedClubId) {
       Alert.alert('Error', 'Please fill in the title and location.');
@@ -76,10 +89,6 @@ export default function CreateEventScreen() {
 
     setIsSubmitting(true);
     try {
-      // For MVP, just schedule the event 1 day from now
-      const eventDate = new Date();
-      eventDate.setDate(eventDate.getDate() + 1);
-      
       const parsedPrice = isPaid ? parseFloat(price) : 0;
       if (isPaid && (isNaN(parsedPrice) || parsedPrice <= 0)) {
         Alert.alert('Error', 'Please enter a valid price.');
@@ -178,12 +187,40 @@ export default function CreateEventScreen() {
         </View>
 
         <View className="mb-6">
-          <Text className="text-[14px] font-bold text-on-surface mb-2">Date & Time</Text>
-          <View className="w-full bg-surface-variant rounded-xl p-4 flex-row items-center justify-between">
-            <Text className="text-[16px] text-on-surface">Tomorrow at 5:00 PM</Text>
-            <MaterialIcons name="edit" size={20} color="#767586" />
-          </View>
-          <Text className="text-[12px] text-outline mt-1">(Date picking simplified for MVP)</Text>
+          <Text className="text-[14px] font-bold text-on-surface mb-2">Date & Time *</Text>
+          
+          {Platform.OS === 'ios' ? (
+            <View className="w-full bg-surface-variant rounded-xl p-2 items-start justify-center">
+              <DateTimePicker
+                value={eventDate}
+                mode="datetime"
+                display="default"
+                onChange={onDateChange}
+                style={{ width: 250, height: 40 }}
+              />
+            </View>
+          ) : (
+            <>
+              <TouchableOpacity 
+                className="w-full bg-surface-variant rounded-xl p-4 flex-row items-center justify-between"
+                onPress={() => setShowDatePicker(true)}
+              >
+                <Text className="text-[16px] text-on-surface">
+                  {eventDate.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                </Text>
+                <MaterialIcons name="edit" size={20} color="#767586" />
+              </TouchableOpacity>
+
+              {showDatePicker && (
+                <DateTimePicker
+                  value={eventDate}
+                  mode="datetime"
+                  display="default"
+                  onChange={onDateChange}
+                />
+              )}
+            </>
+          )}
         </View>
 
         <View className="mb-6">
@@ -248,7 +285,7 @@ export default function CreateEventScreen() {
           {isSubmitting ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <Text className={`text-[16px] font-bold ${(!title.trim() || !location.trim()) ? 'text-outline' : 'text-white'}`}>
+            <Text className={`font-bold text-[16px] ${(!title.trim() || !location.trim()) ? 'text-on-surface-variant' : 'text-white'}`}>
               Publish Event
             </Text>
           )}

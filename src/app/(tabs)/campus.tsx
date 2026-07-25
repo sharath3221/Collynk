@@ -213,6 +213,11 @@ export default function CampusScreen() {
                               </View>
                             </View>
                             <Text className="text-[18px] font-bold text-on-surface mb-1" numberOfLines={1}>{event.title}</Text>
+                            {event.description ? (
+                              <Text className="text-[13px] text-on-surface-variant mb-2 leading-snug" numberOfLines={2}>
+                                {event.description}
+                              </Text>
+                            ) : null}
                             <View className="flex-row items-center gap-1 mb-1">
                               <MaterialIcons name="event" size={16} color="#767586" />
                               <Text className="text-on-surface-variant text-[12px]">{formatDate(event.event_date)}</Text>

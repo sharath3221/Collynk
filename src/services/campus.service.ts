@@ -151,8 +151,8 @@ export class CampusService {
    * Upload an event cover image to Supabase Storage
    * Returns the public URL of the uploaded image
    */
-  static async uploadEventImage(base64Image: string, eventId: string): Promise<string> {
-    const fileName = `${eventId}-${Date.now()}.jpg`;
+  static async uploadEventImage(base64Image: string, prefix: string): Promise<string> {
+    const fileName = `${prefix}-${Date.now()}.jpg`;
     
     const { data, error } = await supabase.storage
       .from('events')
@@ -186,6 +186,18 @@ export class CampusService {
     price: number = 0,
     isCollegeExclusive: boolean = false
   ) {
+    let imageUrl = null;
+    
+    // Upload the image FIRST if it exists, to avoid UPDATE policy issues
+    if (base64Image) {
+      try {
+        imageUrl = await this.uploadEventImage(base64Image, clubId);
+      } catch (uploadError) {
+        console.error('Failed to upload image:', uploadError);
+        // Continue with null image if upload fails
+      }
+    }
+
     const { data: eventData, error: insertError } = await supabase
       .from('events')
       .insert({
@@ -195,6 +207,7 @@ export class CampusService {
         event_date: date.toISOString(),
         location,
         price,
+        image_url: imageUrl,
         is_college_exclusive: isCollegeExclusive
       })
       .select()
@@ -203,19 +216,6 @@ export class CampusService {
     if (insertError) {
       console.error('Error creating event:', insertError);
       throw insertError;
-    }
-    
-    // If we have an image, upload it and update the event
-    if (base64Image && eventData) {
-      try {
-        const imageUrl = await this.uploadEventImage(base64Image, eventData.id);
-        await supabase
-          .from('events')
-          .update({ image_url: imageUrl })
-          .eq('id', eventData.id);
-      } catch (uploadError) {
-        console.error('Failed to upload image, but event was created:', uploadError);
-      }
     }
     
     return eventData;

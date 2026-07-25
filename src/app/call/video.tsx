@@ -1,5 +1,5 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { AudioSession, LiveKitRoom, useRoomContext, VideoView } from '@livekit/react-native';
+import { AudioSession, LiveKitRoom, useRoomContext, useLocalParticipant, VideoView } from '@livekit/react-native';
 import { Track } from 'livekit-client';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -118,9 +118,6 @@ export default function VideoCallScreen() {
 // Inner Component that has access to LiveKit hooks
 function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { timeLeft: number, formattedTime: string, icebreaker: string, onEndCall: () => void, topInset: number }) {
   const room = useRoomContext();
-  const [isToggling, setIsToggling] = useState(false);
-  const [tracksUpdated, setTracksUpdated] = useState(0);
-
   // End call if the other participant leaves
   useEffect(() => {
     const handleParticipantDisconnected = () => {
@@ -133,39 +130,7 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
     };
   }, [room, onEndCall]);
 
-  // Force re-renders when tracks change so VideoView actually displays them
-  useEffect(() => {
-    const triggerRender = () => setTracksUpdated((prev) => prev + 1);
-    
-    room.on('localTrackPublished', triggerRender);
-    room.on('localTrackUnpublished', triggerRender);
-    room.on('trackSubscribed', triggerRender);
-    room.on('trackUnsubscribed', triggerRender);
-    room.on('participantConnected', triggerRender);
-    
-    room.localParticipant.on('trackMuted', triggerRender);
-    room.localParticipant.on('trackUnmuted', triggerRender);
-    room.localParticipant.on('localTrackPublished', triggerRender);
-    room.localParticipant.on('localTrackUnpublished', triggerRender);
-    
-    // Explicitly try to turn on camera if it's missing (helps on Android)
-    if (!room.localParticipant.isCameraEnabled) {
-      room.localParticipant.setCameraEnabled(true).catch(e => console.log('Auto camera err:', e));
-    }
-    
-    return () => {
-      room.off('localTrackPublished', triggerRender);
-      room.off('localTrackUnpublished', triggerRender);
-      room.off('trackSubscribed', triggerRender);
-      room.off('trackUnsubscribed', triggerRender);
-      room.off('participantConnected', triggerRender);
-      
-      room.localParticipant.off('trackMuted', triggerRender);
-      room.localParticipant.off('trackUnmuted', triggerRender);
-      room.localParticipant.off('localTrackPublished', triggerRender);
-      room.localParticipant.off('localTrackUnpublished', triggerRender);
-    };
-  }, [room]);
+  const { isCameraEnabled, isMicrophoneEnabled, localParticipant } = useLocalParticipant();
 
   // Remote Participant Video Track
   const participants = Array.from(room.remoteParticipants.values());
@@ -174,13 +139,13 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   const remoteVideoTrack = remoteVideoPub?.videoTrack;
 
   // Local Participant Video Track
-  const localParticipant = room.localParticipant;
   const localVideoPub = localParticipant?.getTrackPublication(Track.Source.Camera);
   const localVideoTrack = localVideoPub?.videoTrack;
   
-  // Always derive exact true state from LiveKit, NEVER use React state that can go out of sync
-  const isVideoEnabled = localParticipant?.isCameraEnabled ?? false;
-  const isMuted = !localParticipant?.isMicrophoneEnabled ?? true;
+  const isVideoEnabled = isCameraEnabled;
+  const isMuted = !isMicrophoneEnabled;
+  
+  const [isToggling, setIsToggling] = useState(false);
 
   const toggleMute = async () => {
     if (localParticipant && !isToggling) {

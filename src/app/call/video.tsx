@@ -138,16 +138,34 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
 
   useEffect(() => {
     const triggerRender = () => setTracksUpdated((prev) => prev + 1);
+    
     room.on('localTrackPublished', triggerRender);
     room.on('localTrackUnpublished', triggerRender);
     room.on('trackSubscribed', triggerRender);
     room.on('trackUnsubscribed', triggerRender);
+    room.on('participantConnected', triggerRender);
+    
+    room.localParticipant.on('trackMuted', triggerRender);
+    room.localParticipant.on('trackUnmuted', triggerRender);
+    room.localParticipant.on('localTrackPublished', triggerRender);
+    room.localParticipant.on('localTrackUnpublished', triggerRender);
+    
+    // Explicitly try to turn on camera if it's missing (helps on Android)
+    if (!room.localParticipant.isCameraEnabled) {
+      room.localParticipant.setCameraEnabled(true).catch(e => console.log('Auto camera err:', e));
+    }
     
     return () => {
       room.off('localTrackPublished', triggerRender);
       room.off('localTrackUnpublished', triggerRender);
       room.off('trackSubscribed', triggerRender);
       room.off('trackUnsubscribed', triggerRender);
+      room.off('participantConnected', triggerRender);
+      
+      room.localParticipant.off('trackMuted', triggerRender);
+      room.localParticipant.off('trackUnmuted', triggerRender);
+      room.localParticipant.off('localTrackPublished', triggerRender);
+      room.localParticipant.off('localTrackUnpublished', triggerRender);
     };
   }, [room]);
 
@@ -172,7 +190,7 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
         await localParticipant.setMicrophoneEnabled(!newMutedState);
         setIsMuted(newMutedState);
       } catch (error) {
-        console.error("Failed to toggle mute:", error);
+        console.log("Failed to toggle mute:", error);
       } finally {
         setIsToggling(false);
       }
@@ -187,7 +205,7 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
         await localParticipant.setCameraEnabled(newVideoState);
         setIsVideoEnabled(newVideoState);
       } catch (error) {
-        console.error("Failed to toggle video:", error);
+        console.log("Failed to toggle video:", error);
       } finally {
         setIsToggling(false);
       }

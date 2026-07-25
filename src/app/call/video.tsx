@@ -101,6 +101,10 @@ export default function VideoCallScreen() {
       connect={true}
       audio={true}
       video={true}
+      options={{
+        adaptiveStream: false, // Prevents "could not determine track dimensions" warning on iOS
+        dynacast: false,       // Disable dynamic codec switching to keep video stable
+      }}
     >
       <CallUI
         timeLeft={timeLeft}

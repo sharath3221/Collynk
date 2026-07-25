@@ -102,7 +102,7 @@ export default function VideoCallScreen() {
       token={token}
       connect={true}
       audio={true}
-      video={true}
+      video={false} // Manually handle video to prevent race conditions on Android
     >
       <CallUI
         timeLeft={timeLeft}
@@ -133,6 +133,20 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
   const cameraTracks = useTracks([Track.Source.Camera]);
   
+  // Safely auto-enable camera manually (bypassing LiveKitRoom's buggy auto-publish)
+  useEffect(() => {
+    let mounted = true;
+    if (localParticipant && !localParticipant.isCameraEnabled) {
+      // Small delay to ensure WebRTC engine is fully initialized
+      setTimeout(() => {
+        if (mounted && !localParticipant.isCameraEnabled) {
+          localParticipant.setCameraEnabled(true).catch(e => console.log('Manual camera enable error:', e));
+        }
+      }, 300);
+    }
+    return () => { mounted = false; };
+  }, [localParticipant]);
+
   // Track References
   const localTrackRef = cameraTracks.find((t) => t.participant.isLocal);
   const remoteTrackRef = cameraTracks.find((t) => !t.participant.isLocal);

@@ -182,80 +182,80 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   };
 
   return (
-    <View className="flex-1 bg-[#1a1b1e] relative">
+    <View className="flex-1 bg-[#1a1b1e]">
       
-      {/* Remote Video (Full Screen) */}
-      <View className="absolute inset-0">
+      {/* Remote Video (Top Half) */}
+      <View className="flex-1 bg-black relative" style={{ paddingTop: topInset }}>
         {remoteVideoTrack ? (
-          <VideoView videoTrack={remoteVideoTrack} style={{ flex: 1 }} />
+          <VideoView videoTrack={remoteVideoTrack} style={{ flex: 1 }} objectFit="cover" />
         ) : (
           <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
             <View className="w-24 h-24 bg-surface rounded-full items-center justify-center opacity-50">
               <MaterialIcons name="person" size={48} color="#ffffff" />
             </View>
-            <Text className="text-white mt-4 opacity-50">Waiting for video...</Text>
+            <Text className="text-white mt-4 opacity-50">Waiting for partner...</Text>
           </View>
         )}
+
+        {/* Header Info Over Remote Video */}
+        <View className="absolute w-full px-6 flex-row justify-between items-start z-10 pointer-events-none" style={{ top: topInset + 16 }}>
+          <View className="px-4 py-1.5 rounded-full bg-black/50 backdrop-blur-md self-start">
+            <Text className={`font-bold text-[16px] ${timeLeft < 60 ? 'text-error' : 'text-white'}`}>
+              {formattedTime}
+            </Text>
+          </View>
+        </View>
       </View>
 
-      {/* Local Video (Picture in Picture) */}
-      <View 
-        className="absolute w-28 h-40 bg-surface/50 rounded-2xl overflow-hidden shadow-xl border-2 border-white/20 z-10"
-        style={{ top: topInset + 16, right: 16 }}
-      >
+      {/* Divider */}
+      <View className="h-1 w-full bg-black z-20 shadow-xl" />
+
+      {/* Local Video (Bottom Half) */}
+      <View className="flex-1 bg-black relative">
         {localVideoTrack && isVideoEnabled ? (
-          <VideoView videoTrack={localVideoTrack} style={{ flex: 1 }} />
+          <VideoView videoTrack={localVideoTrack} style={{ flex: 1 }} objectFit="cover" />
         ) : (
           <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
-            <MaterialIcons name="videocam-off" size={24} color="#ffffff" />
+            <MaterialIcons name="videocam-off" size={64} color="#ffffff" opacity={0.5} />
           </View>
         )}
-      </View>
 
-      {/* Header Info */}
-      <View className="absolute w-full px-6 flex-row justify-between items-start z-10" style={{ top: topInset + 16 }}>
-        <View className="px-4 py-1.5 rounded-full bg-black/50 backdrop-blur-md self-start">
-          <Text className={`font-bold text-[16px] ${timeLeft < 60 ? 'text-error' : 'text-white'}`}>
-            {formattedTime}
-          </Text>
-        </View>
-      </View>
-
-      {/* Icebreaker Card */}
-      <View className="absolute bottom-32 left-0 right-0 px-6 z-10">
-        <View className="bg-black/40 backdrop-blur-md p-4 rounded-3xl border border-white/20">
-          <View className="flex-row items-center gap-2 mb-1">
-            <MaterialIcons name="lightbulb" size={16} color="#f59e0b" />
-            <Text className="text-[12px] font-bold text-white/70 uppercase tracking-widest">Icebreaker</Text>
+        {/* Icebreaker Card */}
+        <View className="absolute top-4 left-0 right-0 px-6 z-10 pointer-events-none">
+          <View className="bg-black/40 backdrop-blur-md p-4 rounded-3xl border border-white/20">
+            <View className="flex-row items-center gap-2 mb-1">
+              <MaterialIcons name="lightbulb" size={16} color="#f59e0b" />
+              <Text className="text-[12px] font-bold text-white/70 uppercase tracking-widest">Icebreaker</Text>
+            </View>
+            <Text className="text-[16px] font-bold text-white leading-relaxed drop-shadow-md">
+              {icebreaker}
+            </Text>
           </View>
-          <Text className="text-[16px] font-bold text-white leading-relaxed drop-shadow-md">
-            {icebreaker}
-          </Text>
         </View>
-      </View>
 
-      {/* Controls Area */}
-      <View className="absolute bottom-10 w-full px-8 flex-row justify-between items-center z-10">
-        <TouchableOpacity
-          className={`w-14 h-14 rounded-full items-center justify-center backdrop-blur-md ${!isVideoEnabled ? 'bg-error' : 'bg-white/20'}`}
-          onPress={toggleVideo}
-        >
-          <MaterialIcons name={isVideoEnabled ? "videocam" : "videocam-off"} size={28} color="#ffffff" />
-        </TouchableOpacity>
+        {/* Controls Area */}
+        <View className="absolute bottom-10 w-full px-8 flex-row justify-between items-center z-10">
+          <TouchableOpacity
+            className={`w-14 h-14 rounded-full items-center justify-center backdrop-blur-md ${!isVideoEnabled ? 'bg-error' : 'bg-white/20'}`}
+            onPress={toggleVideo}
+          >
+            <MaterialIcons name={isVideoEnabled ? "videocam" : "videocam-off"} size={28} color="#ffffff" />
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          className="w-20 h-20 bg-error rounded-[32px] items-center justify-center shadow-xl"
-          onPress={onEndCall}
-        >
-          <MaterialIcons name="call-end" size={36} color="#ffffff" />
-        </TouchableOpacity>
+          <TouchableOpacity
+            className="w-20 h-20 bg-error rounded-[32px] items-center justify-center shadow-xl"
+            onPress={onEndCall}
+          >
+            <MaterialIcons name="call-end" size={36} color="#ffffff" />
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          className={`w-14 h-14 rounded-full items-center justify-center backdrop-blur-md ${isMuted ? 'bg-error' : 'bg-white/20'}`}
-          onPress={toggleMute}
-        >
-          <MaterialIcons name={isMuted ? "mic-off" : "mic"} size={28} color="#ffffff" />
-        </TouchableOpacity>
+          <TouchableOpacity
+            className={`w-14 h-14 rounded-full items-center justify-center backdrop-blur-md ${isMuted ? 'bg-error' : 'bg-white/20'}`}
+            onPress={toggleMute}
+          >
+            <MaterialIcons name={isMuted ? "mic-off" : "mic"} size={28} color="#ffffff" />
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );

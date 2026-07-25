@@ -1,7 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState, useEffect } from 'react';
-import { Image, ScrollView, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Alert } from 'react-native';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Alert, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { FeedService, FeedPost } from '../../services/feed.service';
@@ -366,7 +366,19 @@ export default function HomeScreen() {
         {/* Video Match */}
         <TouchableOpacity 
           className="w-16 h-16 rounded-[24px] bg-secondary items-center justify-center shadow-xl border-2 border-white/20"
-          onPress={() => router.push({ pathname: '/match/searching', params: { type: 'video' } })}
+          onPress={async () => {
+            if (Platform.OS === 'android') {
+              try {
+                await PermissionsAndroid.requestMultiple([
+                  PermissionsAndroid.PERMISSIONS.CAMERA,
+                  PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+                ]);
+              } catch (e) {
+                console.warn(e);
+              }
+            }
+            router.push({ pathname: '/match/searching', params: { type: 'video' } });
+          }}
         >
           <MaterialIcons name="videocam" size={32} color="#ffffff" />
         </TouchableOpacity>
@@ -374,7 +386,16 @@ export default function HomeScreen() {
         {/* Audio Match */}
         <TouchableOpacity 
           className="w-16 h-16 rounded-[24px] bg-primary items-center justify-center shadow-xl border-2 border-white/20"
-          onPress={() => router.push({ pathname: '/match/searching', params: { type: 'audio' } })}
+          onPress={async () => {
+            if (Platform.OS === 'android') {
+              try {
+                await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+              } catch (e) {
+                console.warn(e);
+              }
+            }
+            router.push({ pathname: '/match/searching', params: { type: 'audio' } });
+          }}
         >
           <MaterialIcons name="headset" size={32} color="#ffffff" />
         </TouchableOpacity>

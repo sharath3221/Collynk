@@ -1,11 +1,11 @@
 {
   "expo": {
     "name": "Campus Connect",
-    "slug": "campus-connect",
+    "slug": "temp-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
-    "scheme": "tempapp",
+    "scheme": "campus-connect",
     "userInterfaceStyle": "automatic",
     "ios": {
       "infoPlist": {
@@ -75,6 +75,7 @@
       "eas": {
         "projectId": "4ea9ac04-230d-4b19-b4a3-647fcad9a3a3"
       }
-    }
+    },
+    "owner": "sharath3221"
   }
 }

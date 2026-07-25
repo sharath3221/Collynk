@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { AudioSession, LiveKitRoom, useRoomContext, useLocalParticipant, useTracks, VideoTrack, isTrackReference } from '@livekit/react-native';
-import { Track } from 'livekit-client';
+import { AudioSession, LiveKitRoom, useRoomContext, useLocalParticipant, useTracks, VideoTrack, isTrackReference, useConnectionState } from '@livekit/react-native';
+import { Track, ConnectionState } from 'livekit-client';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, PermissionsAndroid, Platform } from 'react-native';
@@ -106,7 +106,7 @@ export default function VideoCallScreen() {
       token={token}
       connect={true}
       audio={true}
-      video={false} // Manually handle video to prevent race conditions on Android
+      video={true}
     >
       <CallUI
         timeLeft={timeLeft}
@@ -134,22 +134,10 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
     };
   }, [room, onEndCall]);
 
+  const connectionState = useConnectionState();
+  const isConnected = connectionState === ConnectionState.Connected;
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
   const cameraTracks = useTracks([Track.Source.Camera]);
-  
-  // Safely auto-enable camera manually (bypassing LiveKitRoom's buggy auto-publish)
-  useEffect(() => {
-    let mounted = true;
-    if (localParticipant && !localParticipant.isCameraEnabled) {
-      // Small delay to ensure WebRTC engine is fully initialized
-      setTimeout(() => {
-        if (mounted && !localParticipant.isCameraEnabled) {
-          localParticipant.setCameraEnabled(true).catch(e => console.log('Manual camera enable error:', e));
-        }
-      }, 300);
-    }
-    return () => { mounted = false; };
-  }, [localParticipant]);
 
   // Track References
   const localTrackRef = cameraTracks.find((t) => t.participant.isLocal);
@@ -200,7 +188,7 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
         style={{ paddingTop: topInset }}
         onLayout={(e) => setRemoteVideoSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
       >
-        {remoteTrackRef && isTrackReference(remoteTrackRef) && remoteVideoSize.width > 0 ? (
+        {isConnected && remoteTrackRef && isTrackReference(remoteTrackRef) && remoteVideoSize.width > 0 ? (
           <VideoTrack
             trackRef={remoteTrackRef}
             style={StyleSheet.absoluteFillObject}
@@ -232,7 +220,7 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
         className="flex-1 bg-black relative"
         onLayout={(e) => setLocalVideoSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
       >
-        {localTrackRef && isTrackReference(localTrackRef) && localVideoSize.width > 0 ? (
+        {isConnected && localTrackRef && isTrackReference(localTrackRef) && localVideoSize.width > 0 ? (
           <VideoTrack
             trackRef={localTrackRef}
             style={StyleSheet.absoluteFillObject}

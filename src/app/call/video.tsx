@@ -133,6 +133,24 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
     };
   }, [room, onEndCall]);
 
+  // Force re-renders when tracks change so VideoView actually displays them
+  const [tracksUpdated, setTracksUpdated] = useState(0);
+
+  useEffect(() => {
+    const triggerRender = () => setTracksUpdated((prev) => prev + 1);
+    room.on('localTrackPublished', triggerRender);
+    room.on('localTrackUnpublished', triggerRender);
+    room.on('trackSubscribed', triggerRender);
+    room.on('trackUnsubscribed', triggerRender);
+    
+    return () => {
+      room.off('localTrackPublished', triggerRender);
+      room.off('localTrackUnpublished', triggerRender);
+      room.off('trackSubscribed', triggerRender);
+      room.off('trackUnsubscribed', triggerRender);
+    };
+  }, [room]);
+
   // Remote Participant Video Track
   const participants = Array.from(room.remoteParticipants.values());
   const remoteParticipant = participants[0];
@@ -146,12 +164,9 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
 
   const toggleMute = async () => {
     if (localParticipant) {
-      if (isMuted) {
-        await localParticipant.unmuteMicrophone();
-      } else {
-        await localParticipant.muteMicrophone();
-      }
-      setIsMuted(!isMuted);
+      const newMutedState = !isMuted;
+      await localParticipant.setMicrophoneEnabled(!newMutedState);
+      setIsMuted(newMutedState);
     }
   };
 

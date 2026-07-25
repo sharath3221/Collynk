@@ -134,8 +134,6 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   }, [room, onEndCall]);
 
   // Force re-renders when tracks change so VideoView actually displays them
-  const [tracksUpdated, setTracksUpdated] = useState(0);
-
   useEffect(() => {
     const triggerRender = () => setTracksUpdated((prev) => prev + 1);
     

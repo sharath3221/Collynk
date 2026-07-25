@@ -3,7 +3,7 @@ import { AudioSession, LiveKitRoom, useRoomContext, useLocalParticipant, useTrac
 import { Track } from 'livekit-client';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View, PermissionsAndroid, Platform } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallService } from '../../services/call.service';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -160,6 +160,8 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
   const isMuted = !isMicrophoneEnabled;
   
   const [isToggling, setIsToggling] = useState(false);
+  const [localVideoSize, setLocalVideoSize] = useState({ width: 0, height: 0 });
+  const [remoteVideoSize, setRemoteVideoSize] = useState({ width: 0, height: 0 });
 
   const toggleMute = async () => {
     if (localParticipant && !isToggling) {
@@ -193,9 +195,16 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
     <View className="flex-1 bg-[#1a1b1e]">
       
       {/* Remote Video (Top Half) */}
-      <View className="flex-1 bg-black relative" style={{ paddingTop: topInset }}>
-        {remoteTrackRef && isTrackReference(remoteTrackRef) ? (
-          <VideoTrack trackRef={remoteTrackRef} style={{ flex: 1 }} />
+      <View
+        className="flex-1 bg-black relative"
+        style={{ paddingTop: topInset }}
+        onLayout={(e) => setRemoteVideoSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+      >
+        {remoteTrackRef && isTrackReference(remoteTrackRef) && remoteVideoSize.width > 0 ? (
+          <VideoTrack
+            trackRef={remoteTrackRef}
+            style={StyleSheet.absoluteFillObject}
+          />
         ) : (
           <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
             <View className="w-24 h-24 bg-surface rounded-full items-center justify-center opacity-50">
@@ -219,9 +228,15 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
       <View className="h-1 w-full bg-black z-20 shadow-xl" />
 
       {/* Local Video (Bottom Half) */}
-      <View className="flex-1 bg-black relative">
-        {localTrackRef && isTrackReference(localTrackRef) ? (
-          <VideoTrack trackRef={localTrackRef} style={{ flex: 1 }} />
+      <View
+        className="flex-1 bg-black relative"
+        onLayout={(e) => setLocalVideoSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+      >
+        {localTrackRef && isTrackReference(localTrackRef) && localVideoSize.width > 0 ? (
+          <VideoTrack
+            trackRef={localTrackRef}
+            style={StyleSheet.absoluteFillObject}
+          />
         ) : (
           <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
             <MaterialIcons name="videocam-off" size={64} color="#ffffff" opacity={0.5} />

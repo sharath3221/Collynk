@@ -1,5 +1,5 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { AudioSession, LiveKitRoom, useRoomContext, useLocalParticipant, VideoView } from '@livekit/react-native';
+import { AudioSession, LiveKitRoom, useRoomContext, useLocalParticipant, useTracks, VideoTrack, isTrackReference } from '@livekit/react-native';
 import { Track } from 'livekit-client';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -130,18 +130,14 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
     };
   }, [room, onEndCall]);
 
-  const { isCameraEnabled, isMicrophoneEnabled, localParticipant } = useLocalParticipant();
-
-  // Remote Participant Video Track
-  const participants = Array.from(room.remoteParticipants.values());
-  const remoteParticipant = participants[0];
-  const remoteVideoPub = remoteParticipant?.getTrackPublication(Track.Source.Camera);
-  const remoteVideoTrack = remoteVideoPub?.videoTrack;
-
-  // Local Participant Video Track
-  const localVideoPub = localParticipant?.getTrackPublication(Track.Source.Camera);
-  const localVideoTrack = localVideoPub?.videoTrack;
+  const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
+  const cameraTracks = useTracks([Track.Source.Camera]);
   
+  // Track References
+  const localTrackRef = cameraTracks.find((t) => t.participant.isLocal);
+  const remoteTrackRef = cameraTracks.find((t) => !t.participant.isLocal);
+
+  // Derive explicit states based on publication properties to guarantee sync
   const isVideoEnabled = isCameraEnabled;
   const isMuted = !isMicrophoneEnabled;
   
@@ -180,8 +176,8 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
       
       {/* Remote Video (Top Half) */}
       <View className="flex-1 bg-black relative" style={{ paddingTop: topInset }}>
-        {remoteVideoTrack ? (
-          <VideoView videoTrack={remoteVideoTrack} style={{ flex: 1 }} objectFit="cover" />
+        {remoteTrackRef && isTrackReference(remoteTrackRef) ? (
+          <VideoTrack trackRef={remoteTrackRef} style={{ flex: 1 }} />
         ) : (
           <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
             <View className="w-24 h-24 bg-surface rounded-full items-center justify-center opacity-50">
@@ -206,8 +202,8 @@ function CallUI({ timeLeft, formattedTime, icebreaker, onEndCall, topInset }: { 
 
       {/* Local Video (Bottom Half) */}
       <View className="flex-1 bg-black relative">
-        {localVideoTrack && isVideoEnabled ? (
-          <VideoView videoTrack={localVideoTrack} style={{ flex: 1 }} objectFit="cover" />
+        {localTrackRef && isTrackReference(localTrackRef) ? (
+          <VideoTrack trackRef={localTrackRef} style={{ flex: 1 }} />
         ) : (
           <View className="flex-1 items-center justify-center bg-[#1a1b1e]">
             <MaterialIcons name="videocam-off" size={64} color="#ffffff" opacity={0.5} />

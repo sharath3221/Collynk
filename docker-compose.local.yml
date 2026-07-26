@@ -12,12 +12,11 @@ services:
   livekit:
     image: livekit/livekit-server:latest
     restart: unless-stopped
+    command: --config /etc/livekit.yaml
     ports:
       - "7880:7880"       # WebSocket signaling
       - "7881:7881"       # WebRTC TCP fallback
       - "50000-50020:50000-50020/udp"  # RTP media (small range for local)
-    environment:
-      - LIVEKIT_CONFIG=/etc/livekit.yaml
     volumes:
       - ./livekit.local.yaml:/etc/livekit.yaml:ro
     depends_on:

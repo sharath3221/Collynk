@@ -15,10 +15,10 @@ redis:
   # IMPORTANT: Replace with your actual Redis password from .env
   password: REPLACE_WITH_REDIS_PASSWORD
 
-# API Keys — IMPORTANT: Replace both values
-# LIVEKIT_API_KEY and LIVEKIT_API_SECRET must match your backend .env
+# API Keys — generated locally (no LiveKit Cloud account needed)
+# Must match LIVEKIT_API_KEY / LIVEKIT_API_SECRET in your backend .env
 keys:
-  REPLACE_WITH_LIVEKIT_API_KEY: REPLACE_WITH_LIVEKIT_API_SECRET
+  CCAPIkey4508549748b2: 249c2dece6cdccd15190e41222f97bcc16c9d19578d8d8fa939c10cad51b0b41
 
 turn:
   enabled: true
@@ -45,7 +45,6 @@ logging:
 prometheus_port: 6789
 
 webhook:
-  # IMPORTANT: Replace with your actual LiveKit API key
-  api_key: REPLACE_WITH_LIVEKIT_API_KEY
+  api_key: CCAPIkey4508549748b2
   urls:
     - https://voice.campusconnect.in/api/livekit/webhook

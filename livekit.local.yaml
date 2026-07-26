@@ -1,0 +1,35 @@
+# LiveKit Local Development Configuration
+# No SSL, no Nginx — plain WebSocket for local network
+
+port: 7880
+bind_addresses:
+  - "0.0.0.0"
+
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50020       # Small range for local dev
+  use_external_ip: false      # Use local network IP instead
+  # Your Mac's IP — update if your IP changes
+  node_ip: 10.175.187.86
+
+# Redis — no password for local dev
+redis:
+  address: redis:6379         # docker service name
+
+# Keys — must match your .env file
+keys:
+  CCAPIkey4508549748b2: 249c2dece6cdccd15190e41222f97bcc16c9d19578d8d8fa939c10cad51b0b41
+
+room:
+  max_participants: 2
+  empty_timeout: 300
+  departure_timeout: 20
+  enabled_codecs:
+    - mime: audio/opus
+    - mime: video/vp8
+    - mime: video/h264
+
+logging:
+  json: false                 # Human-readable logs for local dev
+  level: debug                # Verbose logging for debugging

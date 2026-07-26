@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+# Prometheus self-monitoring
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # LiveKit metrics (port 6789 from livekit.yaml prometheus_port)
+  - job_name: livekit
+    static_configs:
+      - targets: ['localhost:6789']
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # Node Exporter (system metrics: CPU, RAM, disk, network)
+  - job_name: node_exporter
+    static_configs:
+      - targets: ['localhost:9100']
+    scrape_interval: 15s

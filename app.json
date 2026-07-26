@@ -62,9 +62,7 @@
           }
         }
       ],
-      "expo-web-browser",
-      "expo-video",
-      "@react-native-community/datetimepicker"
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

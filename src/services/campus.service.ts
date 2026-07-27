@@ -68,21 +68,20 @@ export class CampusService {
   }
 
   /**
-   * Check if a user has RSVP'd to a specific event
+   * Get all event IDs the user has RSVP'd to
    */
-  static async checkRSVP(eventId: string, userId: string): Promise<boolean> {
+  static async getUserRSVPs(userId: string): Promise<Set<string>> {
     const { data, error } = await supabase
       .from('event_rsvps')
-      .select('id')
-      .eq('event_id', eventId)
-      .eq('user_id', userId)
-      .single();
+      .select('event_id')
+      .eq('user_id', userId);
 
-    if (error && error.code !== 'PGRST116') { // PGRST116 is "No rows found"
-      console.error('Error checking RSVP:', error);
+    if (error) {
+      console.error('Error fetching user RSVPs:', error);
+      return new Set();
     }
 
-    return !!data;
+    return new Set(data.map(item => item.event_id));
   }
 
   /**

@@ -61,12 +61,8 @@ export default function CampusScreen() {
       const myJoinedClubs = await CampusService.getJoinedClubs(session.user.id);
       setJoinedClubIds(myJoinedClubs);
 
-      // Load RSVPs (for MVP we just check individually)
-      const rsvps = new Set<string>();
-      await Promise.all(fetchedEvents.map(async (ev) => {
-        const isRsvpd = await CampusService.checkRSVP(ev.id, session.user.id);
-        if (isRsvpd) rsvps.add(ev.id);
-      }));
+      // Load RSVPs (single query instead of N+1)
+      const rsvps = await CampusService.getUserRSVPs(session.user.id);
       setRsvpdEventIds(rsvps);
 
     } catch (error) {

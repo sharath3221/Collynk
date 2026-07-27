@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, Image, useColorScheme } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,10 +12,41 @@ export default function CreateClubScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session } = useAuthStore();
+  const colorScheme = useColorScheme();
+  const iconColor = colorScheme === 'dark' ? '#E6E1E5' : '#1b1b1f';
   
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [logoUri, setLogoUri] = useState<string | null>(null);
+  const [logoBase64, setLogoBase64] = useState<string | null>(null);
+
+  const pickImage = async () => {
+    try {
+      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      
+      if (permissionResult.granted === false) {
+        Alert.alert('Permission required', 'You need to allow access to your photos to upload a club logo.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.5,
+        base64: true,
+      });
+
+      if (!result.canceled && result.assets[0].base64) {
+        setLogoUri(result.assets[0].uri);
+        setLogoBase64(result.assets[0].base64);
+      }
+    } catch (error) {
+      console.error('Error picking image:', error);
+      Alert.alert('Error', 'Failed to pick an image');
+    }
+  };
 
   const handleSubmit = async () => {
     if (!name.trim()) {
@@ -40,7 +72,7 @@ export default function CreateClubScreen() {
         throw new Error('College name not found in profile');
       }
 
-      await CampusService.createClub(name, description, profile.college_name, session.user.id);
+      await CampusService.createClub(name, description, profile.college_name, session.user.id, logoBase64 || undefined);
       Alert.alert(
         'Club Submitted!',
         'Your club has been submitted for approval. An admin will review it shortly.',
@@ -58,13 +90,27 @@ export default function CreateClubScreen() {
     <View className="flex-1 bg-surface" style={{ paddingTop: insets.top }}>
       <View className="flex-row items-center justify-between px-5 py-4 border-b border-surface-variant">
         <TouchableOpacity onPress={() => router.back()} className="p-2 -ml-2 rounded-full">
-          <MaterialIcons name="close" size={24} color="#1b1b1f" />
+          <MaterialIcons name="close" size={24} color={iconColor} />
         </TouchableOpacity>
         <Text className="text-[18px] font-bold text-on-surface">Start a Club</Text>
         <View className="w-10" />
       </View>
 
       <View className="px-5 py-6 space-y-6">
+        <View className="items-center mb-2">
+          <TouchableOpacity 
+            onPress={pickImage}
+            className="w-24 h-24 rounded-full bg-surface-variant items-center justify-center overflow-hidden border-2 border-outline-variant/30"
+          >
+            {logoUri ? (
+              <Image source={{ uri: logoUri }} className="w-full h-full" />
+            ) : (
+              <MaterialIcons name="add-photo-alternate" size={32} color="#767586" />
+            )}
+          </TouchableOpacity>
+          <Text className="text-[14px] text-on-surface-variant mt-2 font-medium">Upload Club Logo</Text>
+        </View>
+
         <View>
           <Text className="text-[14px] font-bold text-on-surface mb-2">Club Name *</Text>
           <TextInput

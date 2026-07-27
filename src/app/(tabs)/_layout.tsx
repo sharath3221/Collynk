@@ -64,6 +64,15 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="gamification"
+        options={{
+          title: 'Rewards',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name="emoji-events" size={28} color={color} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

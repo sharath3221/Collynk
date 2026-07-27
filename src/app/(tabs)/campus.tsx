@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, Image, TouchableOpacity, TextInput, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, ScrollView, Image, TouchableOpacity, TextInput, ActivityIndicator, Alert, RefreshControl } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -22,6 +22,9 @@ export default function CampusScreen() {
   const [rsvpdEventIds, setRsvpdEventIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
   const [isFabMenuOpen, setIsFabMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'all' | 'rsvps'>('all');
+  const [joinedClubIds, setJoinedClubIds] = useState<Set<string>>(new Set());
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!session?.user.id) {
@@ -55,6 +58,9 @@ export default function CampusScreen() {
       const myClubs = await CampusService.getUserApprovedClubs(session.user.id);
       setUserApprovedClubs(myClubs);
 
+      const myJoinedClubs = await CampusService.getJoinedClubs(session.user.id);
+      setJoinedClubIds(myJoinedClubs);
+
       // Load RSVPs (for MVP we just check individually)
       const rsvps = new Set<string>();
       await Promise.all(fetchedEvents.map(async (ev) => {
@@ -64,11 +70,17 @@ export default function CampusScreen() {
       setRsvpdEventIds(rsvps);
 
     } catch (error) {
-      console.error(error);
+      console.error('Error loading campus data:', error);
     } finally {
       setIsLoading(false);
     }
   }, [session?.user.id]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  }, [loadData]);
 
   useFocusEffect(
     useCallback(() => {
@@ -138,10 +150,38 @@ export default function CampusScreen() {
     }
   };
 
+  const handleToggleJoinClub = async (clubId: string, clubName: string) => {
+    if (!session?.user.id) return;
+    const isJoined = joinedClubIds.has(clubId);
+
+    try {
+      if (isJoined) {
+        await CampusService.leaveClub(clubId, session.user.id);
+        const newSet = new Set(joinedClubIds);
+        newSet.delete(clubId);
+        setJoinedClubIds(newSet);
+      } else {
+        await CampusService.joinClub(clubId, session.user.id);
+        const newSet = new Set(joinedClubIds);
+        newSet.add(clubId);
+        setJoinedClubIds(newSet);
+        Alert.alert('Success', `You have successfully joined ${clubName}!`);
+      }
+    } catch (error) {
+      console.error(error);
+      Alert.alert('Error', 'Failed to join/leave club');
+    }
+  };
+
   const formatDate = (dateString: string) => {
     const d = new Date(dateString);
     return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   };
+
+  const filteredEvents = React.useMemo(() => {
+    if (activeTab === 'all') return events;
+    return events.filter(event => rsvpdEventIds.has(event.id));
+  }, [events, activeTab, rsvpdEventIds]);
 
   return (
     <View className="flex-1 bg-surface" style={{ paddingTop: insets.top }}>
@@ -165,17 +205,28 @@ export default function CampusScreen() {
           <ActivityIndicator size="large" color="#4648d4" />
         </View>
       ) : (
-        <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
-          <View className="pt-6 px-5 max-w-2xl mx-auto space-y-6">
+        <ScrollView 
+          className="flex-1"
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#4648d4" colors={['#4648d4']} />
+          }
+        >
+          <View className="pt-6 px-5 max-w-2xl mx-auto space-y-6 pb-24">
             
             {/* Quick Filters */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-2 py-1 -mx-5 px-5">
               <View className="flex-row gap-2">
-                <TouchableOpacity className="px-5 py-2 rounded-full bg-primary shadow-sm">
-                  <Text className="text-white font-bold text-[14px]">All Discoveries</Text>
+                <TouchableOpacity 
+                  className={`px-5 py-2 rounded-full shadow-sm ${activeTab === 'all' ? 'bg-primary' : 'bg-surface border border-outline-variant/30'}`}
+                  onPress={() => setActiveTab('all')}
+                >
+                  <Text className={`font-bold text-[14px] ${activeTab === 'all' ? 'text-on-primary' : 'text-on-surface-variant'}`}>All Discoveries</Text>
                 </TouchableOpacity>
-                <TouchableOpacity className="px-5 py-2 rounded-full bg-surface border border-outline-variant/30">
-                  <Text className="text-on-surface-variant font-bold text-[14px]">My RSVPs</Text>
+                <TouchableOpacity 
+                  className={`px-5 py-2 rounded-full shadow-sm ${activeTab === 'rsvps' ? 'bg-primary' : 'bg-surface border border-outline-variant/30'}`}
+                  onPress={() => setActiveTab('rsvps')}
+                >
+                  <Text className={`font-bold text-[14px] ${activeTab === 'rsvps' ? 'text-on-primary' : 'text-on-surface-variant'}`}>My RSVPs</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>
@@ -186,16 +237,20 @@ export default function CampusScreen() {
                 <Text className="text-[22px] font-bold text-on-surface">Upcoming Events</Text>
               </View>
               
-              {events.length === 0 ? (
+              {filteredEvents.length === 0 ? (
                 <View className="p-6 bg-surface-variant rounded-2xl items-center border border-outline-variant/30">
                   <MaterialIcons name="event-busy" size={48} color="#767586" />
-                  <Text className="text-[16px] text-on-surface-variant mt-2 font-bold">No upcoming events.</Text>
-                  <Text className="text-[14px] text-outline text-center mt-1">Be the first to create a club and host an event!</Text>
+                  <Text className="text-[16px] text-on-surface-variant mt-2 font-bold">
+                    {activeTab === 'all' ? 'No upcoming events.' : 'No RSVPs yet.'}
+                  </Text>
+                  <Text className="text-[14px] text-outline text-center mt-1">
+                    {activeTab === 'all' ? 'Be the first to create a club and host an event!' : 'Find an event you like and RSVP to see it here!'}
+                  </Text>
                 </View>
               ) : (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 px-5 pb-4">
                   <View className="flex-row gap-4">
-                    {events.map((event) => {
+                    {filteredEvents.map((event) => {
                       const isRsvpd = rsvpdEventIds.has(event.id);
                       const rsvpCount = event.event_rsvps?.[0]?.count || 0;
 
@@ -248,8 +303,9 @@ export default function CampusScreen() {
             </View>
 
             {/* Club Directory Section */}
-            <View>
-              <View className="flex-row justify-between items-end mb-4">
+            {activeTab === 'all' && (
+              <View>
+                <View className="flex-row justify-between items-end mb-4">
                 <Text className="text-[22px] font-bold text-on-surface">Club Directory</Text>
               </View>
 
@@ -257,28 +313,38 @@ export default function CampusScreen() {
                  <Text className="text-[14px] text-outline">No approved clubs yet.</Text>
               ) : (
                 <View className="space-y-4 gap-4">
-                  {clubs.map((club) => (
-                    <TouchableOpacity key={club.id} className="flex-row items-center gap-4 p-4 bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-variant">
-                      <View className="w-14 h-14 rounded-2xl bg-primary items-center justify-center overflow-hidden">
-                        {club.logo_url ? (
-                          <Image source={{ uri: club.logo_url }} className="w-full h-full" />
-                        ) : (
-                          <MaterialIcons name="groups" size={32} color="#ffffff" />
-                        )}
-                      </View>
-                      <View className="flex-1">
-                        <Text className="font-bold text-[16px] text-on-surface">{club.name}</Text>
-                        <Text className="text-[12px] text-on-surface-variant" numberOfLines={1}>{club.description}</Text>
-                      </View>
-                      <View className="w-10 h-10 items-center justify-center rounded-full bg-surface-container-low border border-outline-variant/20">
-                        <MaterialIcons name="chevron-right" size={24} color="#4648d4" />
-                      </View>
-                    </TouchableOpacity>
-                  ))}
+                  {clubs.map((club) => {
+                      const isJoined = joinedClubIds.has(club.id);
+                      return (
+                        <View key={club.id} className="flex-row items-center gap-4 p-4 bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-variant">
+                          <View className="w-14 h-14 rounded-2xl bg-[#4648d4] items-center justify-center overflow-hidden">
+                            {club.logo_url ? (
+                              <Image source={{ uri: club.logo_url }} className="w-full h-full" />
+                            ) : (
+                              <MaterialIcons name="groups" size={32} color="#ffffff" />
+                            )}
+                          </View>
+                          <View className="flex-1">
+                            <Text className="font-bold text-[16px] text-on-surface">{club.name}</Text>
+                            <Text className="text-[12px] text-on-surface-variant" numberOfLines={1}>{club.description}</Text>
+                          </View>
+                          <TouchableOpacity 
+                            className={`px-4 py-2 rounded-xl ${isJoined ? 'bg-surface-variant' : 'bg-primary'}`}
+                            onPress={() => handleToggleJoinClub(club.id, club.name)}
+                          >
+                            <Text className={`font-bold text-[12px] ${isJoined ? 'text-on-surface-variant' : 'text-on-primary'}`}>
+                              {isJoined ? 'Joined' : 'Join'}
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      );
+                    })}
                 </View>
               )}
             </View>
+            )}
             
+            {/* Empty space for FAB */}
           </View>
         </ScrollView>
       )}
@@ -294,7 +360,7 @@ export default function CampusScreen() {
             }}
           >
             <Text className="font-bold text-on-surface">Create Event</Text>
-            <View className="w-8 h-8 rounded-full bg-secondary items-center justify-center">
+            <View className="w-8 h-8 rounded-full bg-[#4648d4] items-center justify-center">
               <MaterialIcons name="event" size={16} color="#fff" />
             </View>
           </TouchableOpacity>
@@ -306,7 +372,7 @@ export default function CampusScreen() {
             }}
           >
             <Text className="font-bold text-on-surface">Create Club</Text>
-            <View className="w-8 h-8 rounded-full bg-primary items-center justify-center">
+            <View className="w-8 h-8 rounded-full bg-[#4648d4] items-center justify-center">
               <MaterialIcons name="groups" size={16} color="#fff" />
             </View>
           </TouchableOpacity>
@@ -315,7 +381,7 @@ export default function CampusScreen() {
 
       {/* Primary FAB */}
       <TouchableOpacity 
-        className="absolute bottom-28 right-6 w-14 h-14 rounded-2xl bg-primary items-center justify-center shadow-xl z-50"
+        className="absolute bottom-28 right-6 w-14 h-14 rounded-2xl bg-[#4648d4] items-center justify-center shadow-xl z-50"
         onPress={handleFabPress}
       >
         <MaterialIcons name={isFabMenuOpen ? "close" : "add"} size={28} color="#ffffff" />

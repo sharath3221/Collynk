@@ -76,6 +76,24 @@ export default function ProfileScreen() {
             </View>
           </View>
 
+          {/* Reputation Section */}
+          <View className="flex-row justify-between w-full pt-2 gap-4">
+            <View className="flex-1 bg-surface-container-low p-4 rounded-[20px] items-center justify-center border border-surface-variant shadow-sm flex-row gap-3">
+              <MaterialIcons name="thumb-up" size={24} color="#4648d4" />
+              <View className="items-center">
+                <Text className="text-[20px] font-bold text-on-surface">{profile.total_likes || 0}</Text>
+                <Text className="text-[12px] font-semibold text-outline uppercase tracking-wider">Likes</Text>
+              </View>
+            </View>
+            <View className="flex-1 bg-surface-container-low p-4 rounded-[20px] items-center justify-center border border-surface-variant shadow-sm flex-row gap-3">
+              <MaterialIcons name="thumb-down" size={24} color="#ba1a1a" />
+              <View className="items-center">
+                <Text className="text-[20px] font-bold text-on-surface">{profile.total_dislikes || 0}</Text>
+                <Text className="text-[12px] font-semibold text-outline uppercase tracking-wider">Dislikes</Text>
+              </View>
+            </View>
+          </View>
+
           {/* Bio Section */}
           <View className="pt-10 space-y-2">
             <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Campus</Text>

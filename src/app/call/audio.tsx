@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CallService } from '../../services/call.service';
+import { GamificationService } from '../../services/gamification.service';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useMatchStore } from '../../store/useMatchStore';
 
@@ -13,7 +14,7 @@ const CALL_DURATION_SECONDS = 300; // 5 minutes
 export default function VoiceCallScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { matchId } = useMatchStore();
+  const { matchId, setGamificationResult } = useMatchStore();
   const { session } = useAuthStore();
 
   const [token, setToken] = useState<string | null>(null);
@@ -73,9 +74,21 @@ export default function VoiceCallScreen() {
     return () => clearInterval(timerInterval);
   }, [token]);
 
-  const handleEndCall = () => {
-    // Navigate to feedback
+  const handleEndCall = async () => {
+    // Navigate to feedback immediately so UI doesn't hang
     router.replace('/call/feedback');
+    
+    // In background, complete conversation for gamification XP
+    if (matchId) {
+      try {
+        const result = await GamificationService.completeConversation(matchId);
+        if (result.gamification) {
+          setGamificationResult(result.gamification);
+        }
+      } catch (e) {
+        console.error('Failed to complete conversation for Gamification:', e);
+      }
+    }
   };
 
   const formatTime = (seconds: number) => {

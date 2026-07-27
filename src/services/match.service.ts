@@ -10,6 +10,16 @@ export interface Match {
 }
 
 export const MatchService = {
+  async getMatch(matchId: string): Promise<Match | null> {
+    const { data, error } = await supabase
+      .from('matches')
+      .select('*')
+      .eq('id', matchId)
+      .single();
+    
+    if (error) return null;
+    return data as Match;
+  },
   /**
    * Calls the secure PostgreSQL RPC to find a match atomically.
    * Returns a match ID if found immediately, or null if the user was placed in the waiting queue.

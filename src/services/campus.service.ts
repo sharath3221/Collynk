@@ -114,9 +114,65 @@ export class CampusService {
   }
 
   /**
+   * Upload a club logo to Supabase Storage
+   * Returns the public URL of the uploaded image
+   */
+  static async uploadClubLogo(base64Image: string, prefix: string): Promise<string> {
+    const fileName = `${prefix}-${Date.now()}.jpg`;
+    
+    const { data, error } = await supabase.storage
+      .from('clubs')
+      .upload(fileName, decode(base64Image), {
+        contentType: 'image/jpeg',
+        upsert: true
+      });
+      
+    if (error) {
+      console.error('Error uploading club logo:', error);
+      throw error;
+    }
+    
+    const { data: publicUrlData } = supabase.storage
+      .from('clubs')
+      .getPublicUrl(fileName);
+      
+    return publicUrlData.publicUrl;
+  }
+
+  /**
+   * Update an existing club's logo
+   */
+  static async updateClubLogo(clubId: string, base64Logo: string, ownerId: string): Promise<string> {
+    const logoUrl = await this.uploadClubLogo(base64Logo, ownerId);
+    
+    const { error } = await supabase
+      .from('clubs')
+      .update({ logo_url: logoUrl })
+      .eq('id', clubId);
+
+    if (error) {
+      console.error('Error updating club logo:', error);
+      throw error;
+    }
+    
+    return logoUrl;
+  }
+
+  /**
    * Submit a new club for approval
    */
-  static async createClub(name: string, description: string, collegeName: string, ownerId: string): Promise<void> {
+  static async createClub(name: string, description: string, collegeName: string, ownerId: string, base64Logo?: string): Promise<void> {
+    let logoUrl = null;
+    
+    if (base64Logo) {
+      try {
+        logoUrl = await this.uploadClubLogo(base64Logo, ownerId);
+      } catch (uploadError) {
+        console.error('Failed to upload club logo:', uploadError);
+        // Continue without logo if upload fails
+      }
+    }
+
     const { error } = await supabase
       .from('clubs')
       .insert({
@@ -124,6 +180,7 @@ export class CampusService {
         description,
         college_name: collegeName,
         owner_id: ownerId,
+        logo_url: logoUrl,
         status: 'pending' // Default via DB, but good to be explicit
       });
 
@@ -219,5 +276,42 @@ export class CampusService {
     }
     
     return eventData;
+  }
+
+  static async joinClub(clubId: string, userId: string) {
+    const { error } = await supabase
+      .from('club_members')
+      .insert({ club_id: clubId, user_id: userId });
+    
+    if (error) {
+      console.error('Error joining club:', error);
+      throw error;
+    }
+  }
+
+  static async leaveClub(clubId: string, userId: string) {
+    const { error } = await supabase
+      .from('club_members')
+      .delete()
+      .eq('club_id', clubId)
+      .eq('user_id', userId);
+    
+    if (error) {
+      console.error('Error leaving club:', error);
+      throw error;
+    }
+  }
+
+  static async getJoinedClubs(userId: string): Promise<Set<string>> {
+    const { data, error } = await supabase
+      .from('club_members')
+      .select('club_id')
+      .eq('user_id', userId);
+    
+    if (error) {
+      console.error('Error fetching joined clubs:', error);
+      return new Set();
+    }
+    return new Set(data.map(item => item.club_id));
   }
 }

@@ -8,9 +8,16 @@ import { useAuthStore } from '../store/useAuthStore';
 import { useProfileStore } from '../store/useProfileStore';
 
 import { registerGlobals } from '@livekit/react-native';
+import { LogBox } from 'react-native';
 
 // Initialize WebRTC globals for LiveKit
 registerGlobals();
+
+// Ignore harmless LiveKit warnings
+LogBox.ignoreLogs([
+  'could not determine track dimensions',
+  'NegotiationError: PC manager is closed'
+]);
 
 // Hide splash screen when ready
 SplashScreen.preventAutoHideAsync();

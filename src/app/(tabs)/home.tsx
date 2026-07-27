@@ -1,7 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState, useEffect } from 'react';
-import { Image, ScrollView, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Alert, PermissionsAndroid, Platform } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Alert, RefreshControl, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { FeedService, FeedPost } from '../../services/feed.service';
@@ -25,6 +25,7 @@ export default function HomeScreen() {
   const [postImageBase64, setPostImageBase64] = useState<string | null>(null);
   const [postImageUri, setPostImageUri] = useState<string | null>(null);
   const [isPosting, setIsPosting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadFeedAndStories = async () => {
     if (!session?.user?.id) return;
@@ -45,6 +46,12 @@ export default function HomeScreen() {
 
   useEffect(() => {
     loadFeedAndStories();
+  }, [session?.user?.id]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadFeedAndStories();
+    setRefreshing(false);
   }, [session?.user?.id]);
 
   const handleAddStory = async () => {
@@ -149,7 +156,13 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView 
+        className="flex-1" 
+        contentContainerStyle={{ paddingBottom: 100 }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#4648d4" colors={['#4648d4']} />
+        }
+      >
         <View className="px-5 mt-4 space-y-6">
 
           {/* Campus Stories / Active Clubs */}
@@ -365,7 +378,7 @@ export default function HomeScreen() {
         
         {/* Video Match */}
         <TouchableOpacity 
-          className="w-16 h-16 rounded-[24px] bg-secondary items-center justify-center shadow-xl border-2 border-white/20"
+          className="w-16 h-16 rounded-[24px] bg-[#6b38d4] items-center justify-center shadow-xl border-2 border-white/20"
           onPress={async () => {
             if (Platform.OS === 'android') {
               try {
@@ -385,7 +398,7 @@ export default function HomeScreen() {
 
         {/* Audio Match */}
         <TouchableOpacity 
-          className="w-16 h-16 rounded-[24px] bg-primary items-center justify-center shadow-xl border-2 border-white/20"
+          className="w-16 h-16 rounded-[24px] bg-[#4648d4] items-center justify-center shadow-xl border-2 border-white/20"
           onPress={async () => {
             if (Platform.OS === 'android') {
               try {

@@ -24,6 +24,9 @@ console.log(`[STARTUP] LIVEKIT_URL set: ${!!process.env.LIVEKIT_URL}`);
 app.use(cors());
 app.use(express.json());
 
+const gamificationRoutes = require('./src/routes/gamification.routes');
+app.use('/api/gamification', gamificationRoutes);
+
 app.get('/', (req, res) => {
   res.status(200).json({ status: 'Campus Connect Backend is running!' });
 });

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, SafeAreaView, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, SafeAreaView, Image, useColorScheme } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
@@ -20,6 +20,8 @@ export default function EventGroupChatScreen() {
   const [groupInfo, setGroupInfo] = useState<any>(null);
 
   const scrollViewRef = useRef<ScrollView>(null);
+  const colorScheme = useColorScheme();
+  const iconColor = colorScheme === 'dark' ? '#E6E1E5' : '#1C1B1F';
 
   useEffect(() => {
     if (!groupId) return;
@@ -71,7 +73,7 @@ export default function EventGroupChatScreen() {
       } else if (groupData) {
         setGroupInfo(groupData);
         // Check if current user is the club owner
-        setIsOwner(groupData.events?.clubs?.owner_id === userId);
+        setIsOwner((groupData.events as any)?.clubs?.owner_id === userId);
       }
 
       // Fetch messages
@@ -129,13 +131,13 @@ export default function EventGroupChatScreen() {
       {/* Top App Bar */}
       <View className="flex-row items-center px-4 w-full h-14 bg-surface/80 border-b border-surface-variant z-50">
         <TouchableOpacity onPress={() => router.back()} className="p-2 -ml-2 mr-2">
-          <MaterialIcons name="arrow-back" size={24} color="#1C1B1F" />
+          <MaterialIcons name="arrow-back" size={24} color={iconColor} />
         </TouchableOpacity>
         
         {/* Event Logo/Avatar */}
         <View className="w-10 h-10 rounded-full overflow-hidden bg-surface-variant items-center justify-center mr-3 border border-surface-container-high">
           {groupInfo?.events?.image_url ? (
-            <Image source={{ uri: groupInfo.events.image_url }} className="w-full h-full" />
+            <Image source={{ uri: (groupInfo.events as any).image_url }} className="w-full h-full" />
           ) : (
             <MaterialIcons name="event" size={20} color="#767586" />
           )}
@@ -143,10 +145,10 @@ export default function EventGroupChatScreen() {
 
         <View className="flex-1 justify-center">
           <Text className="text-[18px] font-bold text-on-surface" numberOfLines={1}>
-            {groupInfo ? groupInfo.events?.title : 'Loading...'}
+            {groupInfo ? (groupInfo.events as any)?.title : 'Loading...'}
           </Text>
           <Text className="text-[12px] text-on-surface-variant mt-0.5">
-            {groupInfo ? `Announcements by ${groupInfo.events?.clubs?.name}` : ''}
+            {groupInfo ? `Announcements by ${(groupInfo.events as any)?.clubs?.name}` : ''}
           </Text>
         </View>
       </View>
@@ -161,7 +163,7 @@ export default function EventGroupChatScreen() {
           ref={scrollViewRef}
           style={{ flex: 1 }}
           className="flex-1 px-4 py-4"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 20, minHeight: '100%' }}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingBottom: 20, minHeight: '100%' }}
         >
           {loading ? (
             <ActivityIndicator size="large" color="#0000ff" className="mt-10" />
@@ -176,12 +178,12 @@ export default function EventGroupChatScreen() {
               return (
                 <View 
                   key={msg.id} 
-                  className={`max-w-[80%] rounded-2xl p-3 mb-3 ${isMe ? 'bg-primary self-end rounded-br-sm' : 'bg-surface-container self-start rounded-bl-sm'}`}
+                  className={`max-w-[80%] rounded-2xl p-3 mb-3 ${isMe ? 'bg-[#4648d4] self-end rounded-br-sm' : 'bg-surface-container self-start rounded-bl-sm'}`}
                 >
-                  <Text className={`text-[15px] ${isMe ? 'text-on-primary' : 'text-on-surface'}`}>
+                  <Text className={`text-[15px] ${isMe ? 'text-white' : 'text-on-surface'}`}>
                     {msg.text}
                   </Text>
-                  <Text className={`text-[10px] mt-1 text-right ${isMe ? 'text-primary-container opacity-80' : 'text-on-surface-variant'}`}>
+                  <Text className={`text-[10px] mt-1 text-right ${isMe ? 'text-white opacity-80' : 'text-on-surface-variant'}`}>
                     {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </Text>
                 </View>
@@ -205,7 +207,7 @@ export default function EventGroupChatScreen() {
             <TouchableOpacity 
               onPress={sendMessage}
               disabled={!inputText.trim()}
-              className={`w-12 h-12 rounded-full items-center justify-center ${inputText.trim() ? 'bg-primary' : 'bg-surface-variant'}`}
+              className={`w-12 h-12 rounded-full items-center justify-center ${inputText.trim() ? 'bg-[#4648d4]' : 'bg-surface-variant'}`}
             >
               <MaterialIcons name="send" size={20} color={inputText.trim() ? '#ffffff' : '#767586'} />
             </TouchableOpacity>

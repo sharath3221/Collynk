@@ -1,31 +1,88 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Image, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, ScrollView, Image, TouchableOpacity, TextInput, ActivityIndicator, RefreshControl } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/supabase';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { CampusService } from '../../services/campus.service';
+import { useAuthStore } from '../../store/useAuthStore';
 
 export default function MessagesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [groups, setGroups] = useState<any[]>([]);
+  const [clubGroups, setClubGroups] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<'all' | 'clubs' | 'events' | 'dms'>('all');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const { session } = useAuthStore();
+
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchEventGroups();
+      fetchClubGroups();
+    }, [session?.user?.id])
+  );
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([fetchEventGroups(), fetchClubGroups()]);
+    setRefreshing(false);
+  }, []);
 
   useEffect(() => {
-    fetchEventGroups();
-
-    // Subscribe to new groups
-    const channel = supabase
+    // Subscribe to new event groups
+    const eventChannel = supabase
       .channel('public:event_groups')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'event_groups' }, () => {
         fetchEventGroups();
       })
       .subscribe();
 
+    // Subscribe to new club groups
+    const clubChannel = supabase
+      .channel('public:club_groups')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'club_groups' }, () => {
+        fetchClubGroups();
+      })
+      .subscribe();
+
     return () => {
-      supabase.removeChannel(channel);
+      supabase.removeChannel(eventChannel);
+      supabase.removeChannel(clubChannel);
     };
   }, []);
+
+  const fetchClubGroups = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('club_groups')
+        .select(`
+          id,
+          club_id,
+          clubs (
+            id,
+            name,
+            logo_url,
+            description
+          )
+        `);
+
+      if (error) {
+        console.error('Error fetching club groups:', error);
+      } else if (data && session?.user.id) {
+        // Only show club groups for clubs the user has joined
+        const myJoinedClubs = await CampusService.getJoinedClubs(session.user.id);
+        const filteredGroups = data.filter((group: any) => group.club_id && myJoinedClubs.has(group.club_id));
+        setClubGroups(filteredGroups);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchEventGroups = async () => {
     try {
@@ -80,7 +137,12 @@ export default function MessagesScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView 
+        className="flex-1"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#4648d4" colors={['#4648d4']} />
+        }
+      >
         <View className="px-5 py-4 space-y-4">
           
           {/* Search Section */}
@@ -98,14 +160,23 @@ export default function MessagesScreen() {
           {/* Filter Chips */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="pb-2">
             <View className="flex-row gap-2">
-              <TouchableOpacity className="px-4 py-1.5 rounded-full bg-primary">
-                <Text className="text-white font-bold text-[12px]">All Chats</Text>
+              <TouchableOpacity 
+                className={`px-4 py-1.5 rounded-full ${activeTab === 'all' ? 'bg-primary' : 'bg-surface-container'}`}
+                onPress={() => setActiveTab('all')}
+              >
+                <Text className={`font-bold text-[12px] ${activeTab === 'all' ? 'text-on-primary' : 'text-on-surface-variant'}`}>All Chats</Text>
               </TouchableOpacity>
-              <TouchableOpacity className="px-4 py-1.5 rounded-full bg-surface-container">
-                <Text className="text-on-surface-variant font-bold text-[12px]">Event Groups</Text>
+              <TouchableOpacity 
+                className={`px-4 py-1.5 rounded-full ${activeTab === 'clubs' ? 'bg-primary' : 'bg-surface-container'}`}
+                onPress={() => setActiveTab('clubs')}
+              >
+                <Text className={`font-bold text-[12px] ${activeTab === 'clubs' ? 'text-on-primary' : 'text-on-surface-variant'}`}>Club Groups</Text>
               </TouchableOpacity>
-              <TouchableOpacity className="px-4 py-1.5 rounded-full bg-surface-container">
-                <Text className="text-on-surface-variant font-bold text-[12px]">Direct Messages</Text>
+              <TouchableOpacity 
+                className={`px-4 py-1.5 rounded-full ${activeTab === 'events' ? 'bg-primary' : 'bg-surface-container'}`}
+                onPress={() => setActiveTab('events')}
+              >
+                <Text className={`font-bold text-[12px] ${activeTab === 'events' ? 'text-on-primary' : 'text-on-surface-variant'}`}>Event Groups</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
@@ -113,24 +184,42 @@ export default function MessagesScreen() {
           {/* Conversations List */}
           <View className="space-y-4 mt-2">
             
-            {loading ? (
-              <ActivityIndicator size="large" color="#0000ff" className="mt-10" />
-            ) : groups.length === 0 ? (
-              <View className="items-center justify-center py-10 opacity-60">
-                <MaterialIcons name="event-busy" size={48} color="#767586" />
-                <Text className="text-on-surface-variant mt-4 text-[16px]">No active event groups found.</Text>
-              </View>
-            ) : (
-              groups.map((group) => (
+            {(() => {
+              let itemsToRender: any[] = [];
+              if (activeTab === 'all') {
+                itemsToRender = [
+                  ...clubGroups.map(g => ({ ...g, type: 'club' })),
+                  ...groups.map(g => ({ ...g, type: 'event' }))
+                ];
+              } else if (activeTab === 'clubs') {
+                itemsToRender = clubGroups.map(g => ({ ...g, type: 'club' }));
+              } else if (activeTab === 'events') {
+                itemsToRender = groups.map(g => ({ ...g, type: 'event' }));
+              }
+
+              if (loading) return <ActivityIndicator size="large" color="#4648d4" className="mt-10" />;
+              
+              if (itemsToRender.length === 0) {
+                return (
+                  <View className="items-center justify-center py-10 opacity-60">
+                    <MaterialIcons name="event-busy" size={48} color="#767586" />
+                    <Text className="text-on-surface-variant mt-4 text-[16px]">No active chats found.</Text>
+                  </View>
+                );
+              }
+
+              return itemsToRender.map((item) => (
                 <TouchableOpacity 
-                  key={group.id}
-                  onPress={() => router.push(`/chat/${group.id}`)}
+                  key={item.id}
+                  onPress={() => router.push(item.type === 'event' ? `/chat/${item.id}` : `/club-chat/${item.id}`)}
                   className="bg-surface-container/40 p-4 rounded-2xl flex-row items-center gap-4 border border-outline-variant/20 mb-3"
                 >
                   <View className="relative flex-shrink-0">
                     <View className="w-14 h-14 rounded-full overflow-hidden border border-white/40 bg-surface-variant items-center justify-center">
-                      {group.events?.image_url ? (
-                        <Image source={{ uri: group.events.image_url }} className="w-full h-full" />
+                      {item.type === 'event' && item.events?.image_url ? (
+                        <Image source={{ uri: item.events.image_url }} className="w-full h-full" />
+                      ) : item.type === 'club' && item.clubs?.logo_url ? (
+                        <Image source={{ uri: item.clubs.logo_url }} className="w-full h-full" />
                       ) : (
                         <MaterialIcons name="groups" size={28} color="#767586" />
                       )}
@@ -139,33 +228,30 @@ export default function MessagesScreen() {
                   <View className="flex-1 min-w-0">
                     <View className="flex-row justify-between items-baseline mb-0.5">
                       <Text className="text-[18px] font-bold text-on-surface" numberOfLines={1}>
-                        {group.events?.title || 'Unknown Event'}
+                        {item.type === 'event' ? (item.events?.title || 'Unknown Event') : (item.clubs?.name || 'Unknown Club')}
                       </Text>
-                      <Text className="text-[12px] text-outline">
-                        {new Date(group.events?.event_date).toLocaleDateString()}
-                      </Text>
+                      {item.type === 'event' && item.events?.event_date && (
+                        <Text className="text-[12px] text-outline">
+                          {new Date(item.events?.event_date).toLocaleDateString()}
+                        </Text>
+                      )}
                     </View>
                     <Text className="text-[12px] text-primary mb-1">
-                      {group.events?.clubs?.name || 'Club'}
+                      {item.type === 'event' ? (item.events?.clubs?.name || 'Club') : 'Club Group'}
                     </Text>
                     <View className="flex-row justify-between items-center gap-2">
                       <Text className="text-[14px] text-on-surface-variant flex-1" numberOfLines={1}>
-                        Tap to view announcements
+                        Tap to {item.type === 'event' ? 'view announcements' : 'chat'}
                       </Text>
                     </View>
                   </View>
                 </TouchableOpacity>
-              ))
-            )}
+              ));
+            })()}
 
           </View>
         </View>
       </ScrollView>
-
-      {/* FAB */}
-      <TouchableOpacity className="absolute bottom-24 right-6 w-14 h-14 rounded-full bg-primary items-center justify-center shadow-lg z-50">
-        <MaterialIcons name="chat-bubble" size={24} color="#ffffff" />
-      </TouchableOpacity>
     </View>
   );
 }

@@ -39,25 +39,26 @@ export const GamificationService = {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
   },
 
-  async getProfile(): Promise<GamificationProfile | null> {
+  async getSummary(): Promise<{ profile: GamificationProfile | null, challenge: DailyChallenge | null }> {
     const token = await this.getAuthToken();
-    if (!token) return null;
+    if (!token) return { profile: null, challenge: null };
 
     const backendUrl = process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL || 'http://localhost:3000';
     
     try {
-      const response = await fetch(`${backendUrl}/api/gamification/profile`, {
+      const response = await fetch(`${backendUrl}/api/gamification/summary`, {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${token}`,
+          'x-user-timezone': this.getTimezoneHeader()
         }
       });
       
-      if (!response.ok) return null;
+      if (!response.ok) return { profile: null, challenge: null };
       return await response.json();
     } catch (e) {
-      console.error('GamificationService.getProfile error:', e);
-      return null;
+      console.error('GamificationService.getSummary error:', e);
+      return { profile: null, challenge: null };
     }
   },
 

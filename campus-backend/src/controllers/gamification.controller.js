@@ -44,8 +44,30 @@ const getDailyChallenge = async (req, res) => {
   }
 };
 
+const getSummary = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const timezone = req.headers['x-user-timezone'] || 'UTC';
+    
+    // Fetch both simultaneously on the backend to avoid 2 HTTP roundtrips from the client
+    const [profile, challengeData] = await Promise.all([
+      GamificationService.getProfile(userId),
+      GamificationService.getDailyChallenge(userId, timezone)
+    ]);
+    
+    res.json({
+      profile,
+      challenge: challengeData.challenge
+    });
+  } catch (error) {
+    console.error('getSummary error:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+};
+
 module.exports = {
   completeConversation,
   getProfile,
-  getDailyChallenge
+  getDailyChallenge,
+  getSummary
 };

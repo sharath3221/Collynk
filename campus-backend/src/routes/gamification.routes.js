@@ -1,6 +1,6 @@
 const express = require('express');
 const { requireAuth } = require('../middleware/auth.middleware');
-const { completeConversation, getProfile, getDailyChallenge } = require('../controllers/gamification.controller');
+const { completeConversation, getProfile, getDailyChallenge, getSummary } = require('../controllers/gamification.controller');
 
 const router = express.Router();
 
@@ -10,5 +10,6 @@ router.use(requireAuth);
 router.post('/complete-conversation', completeConversation);
 router.get('/profile', getProfile);
 router.get('/daily-challenge', getDailyChallenge);
+router.get('/summary', getSummary);
 
 module.exports = router;

@@ -19,12 +19,9 @@ export default function GamificationScreen() {
 
   const fetchData = useCallback(async () => {
     try {
-      const [profileData, challengeData] = await Promise.all([
-        GamificationService.getProfile(),
-        GamificationService.getDailyChallenge()
-      ]);
-      setProfile(profileData);
-      setChallenge(challengeData.challenge);
+      const summary = await GamificationService.getSummary();
+      setProfile(summary.profile);
+      setChallenge(summary.challenge);
     } catch (e) {
       console.error(e);
     } finally {

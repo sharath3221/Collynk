@@ -87,7 +87,7 @@ export default function FeedbackScreen() {
 
       <View className="flex-1 px-6 pt-12 items-center">
         
-        <Text className="text-[28px] font-bold text-primary mb-2">How was your chat?</Text>
+        <Text className="text-[28px] font-bold text-on-surface mb-2">How was your chat?</Text>
         <Text className="text-[16px] text-outline text-center mb-10 px-4">
           Your feedback helps us match you with better partners and keeps the campus safe.
         </Text>

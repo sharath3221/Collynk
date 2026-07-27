@@ -22,12 +22,12 @@ export default function MatchFoundScreen() {
     <View className="flex-1 bg-primary items-center justify-center">
       <View className="items-center px-6">
 
-        <View className="w-32 h-32 bg-white rounded-full items-center justify-center mb-8 shadow-xl">
-          <MaterialIcons name="handshake" size={64} color="#4648d4" />
+        <View className="w-32 h-32 bg-on-primary rounded-full items-center justify-center mb-8 shadow-xl">
+          <MaterialIcons name="handshake" size={64} className="text-primary" />
         </View>
 
-        <Text className="text-[32px] font-bold text-white mb-2 text-center">Match Found!</Text>
-        <Text className="text-[18px] text-white/80 text-center font-medium">
+        <Text className="text-[32px] font-bold text-on-primary mb-2 text-center">Match Found!</Text>
+        <Text className="text-[18px] text-on-primary opacity-80 text-center font-medium">
           Connecting you now...
         </Text>
 

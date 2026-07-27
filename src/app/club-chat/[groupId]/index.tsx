@@ -140,42 +140,42 @@ export default function ClubChatScreen() {
 
 
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={{ flex: 1 }}
-      className="flex-1 bg-surface"
-    >
-      <SafeAreaView className="flex-1" style={{ flex: 1 }}>
-        {/* Top App Bar */}
-        <View className="flex-row items-center px-4 w-full h-14 bg-surface/80 border-b border-surface-variant z-50">
-          <TouchableOpacity onPress={() => router.back()} className="p-2 -ml-2 mr-2">
-            <MaterialIcons name="arrow-back" size={24} color={iconColor} />
-          </TouchableOpacity>
-          
-          <TouchableOpacity 
-            className="flex-1 flex-row items-center"
-            onPress={() => router.push(`/club-chat/${groupId}/info`)}
-          >
-            {/* Club Logo/Avatar */}
-            <View className="w-10 h-10 rounded-full overflow-hidden bg-surface-variant items-center justify-center mr-3 border border-surface-container-high">
-              {groupInfo?.clubs?.logo_url ? (
-                <Image source={{ uri: groupInfo.clubs.logo_url }} className="w-full h-full" />
-              ) : (
-                <MaterialIcons name="groups" size={20} color="#767586" />
-              )}
-            </View>
-  
-            <View className="flex-1 justify-center">
-              <Text className="text-[18px] font-bold text-on-surface" numberOfLines={1}>
-                {groupInfo ? groupInfo.clubs?.name : 'Loading...'}
-              </Text>
-              <Text className="text-[12px] text-on-surface-variant mt-0.5">
-                tap here for group info
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }} className="bg-surface">
+      {/* Top App Bar - Keep OUTSIDE KeyboardAvoidingView so it stays fixed */}
+      <View className="flex-row items-center px-4 w-full h-14 bg-surface/80 border-b border-surface-variant z-50">
+        <TouchableOpacity onPress={() => router.back()} className="p-2 -ml-2 mr-2">
+          <MaterialIcons name="arrow-back" size={24} color={iconColor} />
+        </TouchableOpacity>
+        
+        <TouchableOpacity 
+          className="flex-1 flex-row items-center"
+          onPress={() => router.push(`/club-chat/${groupId}/info`)}
+        >
+          {/* Club Logo/Avatar */}
+          <View className="w-10 h-10 rounded-full overflow-hidden bg-surface-variant items-center justify-center mr-3 border border-surface-container-high">
+            {groupInfo?.clubs?.logo_url ? (
+              <Image source={{ uri: groupInfo.clubs.logo_url }} className="w-full h-full" />
+            ) : (
+              <MaterialIcons name="groups" size={20} color="#767586" />
+            )}
+          </View>
 
+          <View className="flex-1 justify-center">
+            <Text className="text-[18px] font-bold text-on-surface" numberOfLines={1}>
+              {groupInfo ? groupInfo.clubs?.name : 'Loading...'}
+            </Text>
+            <Text className="text-[12px] text-on-surface-variant mt-0.5">
+              tap here for group info
+            </Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+        style={{ flex: 1 }}
+      >
         <ScrollView 
           ref={scrollViewRef}
           style={{ flex: 1 }}
@@ -244,7 +244,7 @@ export default function ClubChatScreen() {
             )}
           </TouchableOpacity>
         </View>
-      </SafeAreaView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

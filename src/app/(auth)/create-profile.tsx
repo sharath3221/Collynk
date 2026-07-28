@@ -26,9 +26,11 @@ export default function CreateProfileScreen() {
     preferred_language: 'English',
     communication_level: 'Intermediate',
     interests: [],
+    skills: [],
   });
 
   const [interestsInput, setInterestsInput] = useState('');
+  const [skillsInput, setSkillsInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -42,10 +44,17 @@ export default function CreateProfileScreen() {
         .split(',')
         .map(i => i.trim())
         .filter(i => i.length > 0);
+      
+      // Process skills
+      const skillsArray = skillsInput
+        .split(',')
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
         
       const dataToValidate = {
         ...formData,
         interests: interestsArray,
+        skills: skillsArray,
       };
 
       // Validate
@@ -157,6 +166,17 @@ export default function CreateProfileScreen() {
               onChangeText={setInterestsInput}
             />
             {errors.interests && <Text className="text-[12px] text-error mt-1 px-1">{errors.interests}</Text>}
+          </View>
+
+          {/* Skills */}
+          <View>
+            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Skills (Comma separated)</Text>
+            <TextInput
+              className={`w-full h-14 pl-4 pr-4 rounded-xl bg-white border border-surface-variant text-[16px]`}
+              placeholder="e.g. React Native, Node.js, Figma"
+              value={skillsInput}
+              onChangeText={setSkillsInput}
+            />
           </View>
 
           {/* Submit Button */}

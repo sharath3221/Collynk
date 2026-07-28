@@ -216,13 +216,13 @@ export default function CampusScreen() {
                   className={`px-5 py-2 rounded-full shadow-sm ${activeTab === 'all' ? 'bg-primary' : 'bg-surface border border-outline-variant/30'}`}
                   onPress={() => setActiveTab('all')}
                 >
-                  <Text className={`font-bold text-[14px] ${activeTab === 'all' ? 'text-on-primary' : 'text-on-surface-variant'}`}>All Discoveries</Text>
+                  <Text className={`font-bold text-[14px] ${activeTab === 'all' ? 'text-[#1b1b1f]' : 'text-on-surface-variant'}`}>All Discoveries</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   className={`px-5 py-2 rounded-full shadow-sm ${activeTab === 'rsvps' ? 'bg-primary' : 'bg-surface border border-outline-variant/30'}`}
                   onPress={() => setActiveTab('rsvps')}
                 >
-                  <Text className={`font-bold text-[14px] ${activeTab === 'rsvps' ? 'text-on-primary' : 'text-on-surface-variant'}`}>My RSVPs</Text>
+                  <Text className={`font-bold text-[14px] ${activeTab === 'rsvps' ? 'text-[#1b1b1f]' : 'text-on-surface-variant'}`}>My RSVPs</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>
@@ -249,6 +249,7 @@ export default function CampusScreen() {
                     {filteredEvents.map((event) => {
                       const isRsvpd = rsvpdEventIds.has(event.id);
                       const rsvpCount = event.event_rsvps?.[0]?.count || 0;
+                      const isClubAdmin = userApprovedClubs.some(club => club.id === event.club_id);
 
                       return (
                         <TouchableOpacity key={event.id} className="w-[280px] bg-surface-container-lowest rounded-3xl overflow-hidden shadow-sm border border-surface-variant">
@@ -257,8 +258,8 @@ export default function CampusScreen() {
                           </View>
                           <View className="p-5">
                             <View className="flex-row gap-2 mb-2">
-                              <View className="px-2 py-0.5 rounded bg-primary-fixed/50">
-                                <Text className="text-[10px] font-bold text-on-primary-fixed-variant tracking-wider uppercase">
+                              <View className="px-2 py-0.5 rounded bg-primary/20">
+                                <Text className="text-[10px] font-bold text-primary tracking-wider uppercase">
                                   {event.clubs?.name || 'Club Event'}
                                 </Text>
                               </View>
@@ -280,14 +281,24 @@ export default function CampusScreen() {
                             
                             <View className="flex-row items-center justify-between mt-auto pt-2 border-t border-surface-variant">
                               <Text className="text-[12px] font-bold text-outline">{rsvpCount} going</Text>
-                              <TouchableOpacity 
-                                className={`px-4 py-2 rounded-xl ${isRsvpd ? 'bg-secondary' : 'bg-primary'}`}
-                                onPress={() => handleRSVP(event.id, event.price, event.title)}
-                              >
-                                <Text className="text-white font-bold text-[12px]">
-                                  {isRsvpd ? 'Going' : (event.price && event.price > 0 ? `RSVP - ₹${event.price}` : 'RSVP')}
-                                </Text>
-                              </TouchableOpacity>
+                              <View className="flex-row gap-2">
+                                {isClubAdmin && (
+                                  <TouchableOpacity 
+                                    className="px-4 py-2 rounded-xl bg-surface-variant border border-outline-variant/30"
+                                    onPress={() => router.push(`/campus/event-admin/${event.id}` as any)}
+                                  >
+                                    <Text className="font-bold text-[12px] text-on-surface-variant">Admin</Text>
+                                  </TouchableOpacity>
+                                )}
+                                <TouchableOpacity 
+                                  className={`px-4 py-2 rounded-xl ${isRsvpd ? 'bg-secondary' : 'bg-primary'}`}
+                                  onPress={() => handleRSVP(event.id, event.price, event.title)}
+                                >
+                                  <Text className="text-[#1b1b1f] font-bold text-[12px]">
+                                    {isRsvpd ? 'Going' : (event.price && event.price > 0 ? `RSVP - ₹${event.price}` : 'RSVP')}
+                                  </Text>
+                                </TouchableOpacity>
+                              </View>
                             </View>
                           </View>
                         </TouchableOpacity>

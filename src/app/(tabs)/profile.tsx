@@ -100,7 +100,11 @@ export default function ProfileScreen() {
             <View className="bg-surface-container/50 p-5 rounded-[24px] shadow-sm border border-outline-variant/20 space-y-3">
               <View className="flex-row items-center gap-3">
                 <MaterialIcons name="school" size={20} color="#4648d4" />
-                <Text className="text-[16px] font-bold text-on-surface-variant">{profile.college_name}</Text>
+                <Text className="text-[16px] font-bold text-on-surface-variant">{profile.college_name.replace('.com', '')}</Text>
+              </View>
+              <View className="flex-row items-center gap-3">
+                <MaterialIcons name="badge" size={20} color="#767586" />
+                <Text className="text-[14px] font-bold text-on-surface-variant">USN: {profile.college_email.split('@')[0].toUpperCase()}</Text>
               </View>
               <View className="flex-row items-center gap-3">
                 <MaterialIcons name="email" size={20} color="#767586" />
@@ -117,14 +121,30 @@ export default function ProfileScreen() {
           <View className="space-y-4 pt-2">
             <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Interests</Text>
             <View className="flex-row flex-wrap gap-3">
-              {profile.interests.map((interest, index) => {
+              {profile.interests && profile.interests.length > 0 ? profile.interests.map((interest, index) => {
                 const colors = CHIP_COLORS[index % CHIP_COLORS.length];
                 return (
-                  <View key={index} className={`px-5 py-2.5 rounded-full border ${colors.bg} ${colors.border}`}>
+                  <View key={`int-${index}`} className={`px-5 py-2.5 rounded-full border ${colors.bg} ${colors.border}`}>
                     <Text className={`text-[14px] font-bold ${colors.text}`}>{interest}</Text>
                   </View>
                 );
-              })}
+              }) : <Text className="text-on-surface-variant px-2 italic">No interests added yet.</Text>}
+            </View>
+          </View>
+
+          {/* Skills Chips */}
+          <View className="space-y-4 pt-4 mb-4">
+            <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Skills</Text>
+            <View className="flex-row flex-wrap gap-3">
+              {profile.skills && profile.skills.length > 0 ? profile.skills.map((skill, index) => {
+                // Use a slightly different color rotation for skills
+                const colors = CHIP_COLORS[(index + 2) % CHIP_COLORS.length];
+                return (
+                  <View key={`skill-${index}`} className={`px-5 py-2.5 rounded-lg border ${colors.bg} ${colors.border}`}>
+                    <Text className={`text-[14px] font-bold ${colors.text}`}>{skill}</Text>
+                  </View>
+                );
+              }) : <Text className="text-on-surface-variant px-2 italic">No skills added yet.</Text>}
             </View>
           </View>
 

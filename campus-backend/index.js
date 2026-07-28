@@ -27,6 +27,12 @@ app.use(express.json());
 const gamificationRoutes = require('./src/routes/gamification.routes');
 app.use('/api/gamification', gamificationRoutes);
 
+const paymentRoutes = require('./src/routes/payment.routes');
+app.use('/api/payments', paymentRoutes);
+
+const projectRoutes = require('./src/routes/projects.routes');
+app.use('/api/projects', projectRoutes);
+
 app.get('/', (req, res) => {
   res.status(200).json({ status: 'Campus Connect Backend is running!' });
 });

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 import { useAuthStore } from '../../store/useAuthStore';
-import * as WebBrowser from 'expo-web-browser';
+import RazorpayCheckout from 'react-native-razorpay';
 
 export default function CheckoutScreen() {
   const { eventId, title, price } = useLocalSearchParams();
@@ -20,78 +20,71 @@ export default function CheckoutScreen() {
     setIsProcessing(true);
 
     try {
-      // 1. Call Edge Function to get Razorpay Payment Link
-      const { data, error } = await supabase.functions.invoke('create-razorpay-link', {
-        body: {
+      // 1. Get Razorpay Order ID from backend
+      const backendUrl = process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL || 'http://10.175.187.86:3000';
+      const response = await fetch(`${backendUrl}/api/payments/create-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           eventId,
           userId: session.user.id,
-          amount: parseFloat(price as string),
-          title
-        }
+          amount: parseFloat(price as string)
+        })
       });
 
-      if (error || !data?.paymentLink) {
-        throw new Error(error?.message || 'Failed to create payment link');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create Razorpay order');
       }
 
-      // 2. Open Razorpay Payment Link in WebBrowser
-      const result = await WebBrowser.openBrowserAsync(data.paymentLink);
+      const orderData = await response.json();
 
-      // 3. For MVP, we will assume success if they closed the browser
-      // In production, you would use a webhook to verify payment status
-      
-      // Update database RSVP status to pending or completed
-      const { error: dbError } = await supabase
-        .from('event_rsvps')
-        .insert({
-          event_id: eventId,
-          user_id: session.user.id,
-          payment_status: 'completed',
-          razorpay_order_id: data.id
-        });
+      // 2. Open Razorpay Checkout
+      const options = {
+        description: `RSVP for ${title}`,
+        image: 'https://jymoarirpptylvuwmtll.supabase.co/storage/v1/object/public/avatars/logo.png',
+        currency: orderData.currency,
+        key: process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID || '',
+        amount: orderData.amount,
+        name: 'Campus Connect',
+        order_id: orderData.order_id,
+        prefill: {
+          email: session.user.email || 'user@example.com',
+          contact: '9999999999',
+          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User'
+        },
+        theme: { color: '#4648d4' }
+      };
+
+      try {
+        const data = await RazorpayCheckout.open(options);
         
-      if (dbError) throw dbError;
+        // handle success
+        const { error: dbError } = await supabase
+          .from('event_rsvps')
+          .insert({
+            event_id: eventId,
+            user_id: session.user.id,
+            payment_status: 'completed',
+            razorpay_order_id: data.razorpay_order_id,
+            razorpay_payment_id: data.razorpay_payment_id
+          });
+          
+        if (dbError) throw dbError;
 
-      Alert.alert('Payment Successful!', `You are now RSVP'd for ${title}.`, [
-        { text: 'OK', onPress: () => router.back() }
-      ]);
+        Alert.alert('Payment Successful!', `You are now RSVP'd for ${title}.`, [
+          { text: 'OK', onPress: () => router.back() }
+        ]);
+        setIsProcessing(false);
+      } catch (paymentError: any) {
+        Alert.alert('Payment Failed', paymentError.description || paymentError.message || 'Payment cancelled');
+        setIsProcessing(false);
+      }
       
     } catch (err: any) {
       console.error(err);
-      
-      // If the Edge Function isn't deployed yet, offer a Mock Payment fallback
-      if (err.message?.includes('non-2xx') || err.message?.includes('Failed to fetch')) {
-        Alert.alert(
-          'Edge Function Not Deployed',
-          'It looks like the Razorpay Edge Function hasn\'t been deployed or configured yet. Would you like to use a Mock Payment for now to complete your RSVP?',
-          [
-            { text: 'Cancel', style: 'cancel', onPress: () => setIsProcessing(false) },
-            { 
-              text: 'Use Mock Payment', 
-              onPress: async () => {
-                try {
-                  await supabase.from('event_rsvps').insert({
-                    event_id: eventId,
-                    user_id: session.user.id,
-                    payment_status: 'completed',
-                    razorpay_order_id: 'mock_order_123'
-                  });
-                  Alert.alert('Payment Successful!', `You used Mock Payment and are now RSVP'd for ${title}.`, [
-                    { text: 'OK', onPress: () => router.back() }
-                  ]);
-                } catch (mockErr: any) {
-                  Alert.alert('Error', mockErr.message);
-                } finally {
-                  setIsProcessing(false);
-                }
-              }
-            }
-          ]
-        );
-      } else {
-        Alert.alert('Payment Error', err.message || 'Something went wrong during payment.');
-        setIsProcessing(false);
-      }
+      Alert.alert('Payment Error', err.message || 'Something went wrong during payment.');
+      setIsProcessing(false);
     }
   };
 
@@ -99,7 +92,7 @@ export default function CheckoutScreen() {
     <View className="flex-1 bg-surface" style={{ paddingTop: insets.top }}>
       <View className="flex-row items-center px-5 py-4 border-b border-surface-variant">
         <TouchableOpacity onPress={() => router.back()} className="p-2 -ml-2 rounded-full">
-          <MaterialIcons name="arrow-back" size={24} color="#1b1b1f" />
+          <MaterialIcons name="arrow-back" size={24} color="#ffffff" />
         </TouchableOpacity>
         <Text className="text-[18px] font-bold text-on-surface ml-2">Checkout</Text>
       </View>
@@ -130,11 +123,11 @@ export default function CheckoutScreen() {
           disabled={isProcessing}
         >
           {isProcessing ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color="#1b1b1f" />
           ) : (
             <>
-              <MaterialIcons name="lock" size={20} color="#ffffff" />
-              <Text className="text-white font-bold text-[16px]">Pay Securely with Razorpay</Text>
+              <MaterialIcons name="lock" size={20} color="#1b1b1f" />
+              <Text className="text-[#1b1b1f] font-bold text-[16px]">Pay Securely with Razorpay</Text>
             </>
           )}
         </TouchableOpacity>

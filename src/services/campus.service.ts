@@ -85,6 +85,34 @@ export class CampusService {
   }
 
   /**
+   * Fetch registered students for an event
+   */
+  static async getEventRSVPs(eventId: string) {
+    const { data, error } = await supabase
+      .from('event_rsvps')
+      .select(`
+        id,
+        created_at,
+        payment_status,
+        profiles (
+          id,
+          name,
+          department,
+          year,
+          avatar_url,
+          college_email
+        )
+      `)
+      .eq('event_id', eventId);
+
+    if (error) {
+      console.error('Error fetching event rsvps:', error);
+      throw error;
+    }
+    return data || [];
+  }
+
+  /**
    * Toggle RSVP status
    */
   static async toggleRSVP(eventId: string, userId: string, currentlyRsvpd: boolean, paymentStatus: string = 'completed', razorpayPaymentId?: string, razorpayOrderId?: string) {

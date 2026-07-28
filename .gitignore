@@ -43,3 +43,4 @@ example
 /ios
 /android
 campus-backend/.env
+*.apk

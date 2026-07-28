@@ -7,6 +7,7 @@ export const ProfileSchema = z.object({
   preferred_language: z.string().min(2, { message: 'Language is required' }),
   communication_level: z.enum(['Beginner', 'Intermediate', 'Advanced'], { errorMap: () => ({ message: 'Please select a valid communication level' }) }),
   interests: z.array(z.string()).min(1, { message: 'Please add at least one interest' }).max(5, { message: 'Maximum 5 interests allowed' }),
+  skills: z.array(z.string()).optional(),
 });
 
 export type ProfileFormData = z.infer<typeof ProfileSchema>;
@@ -20,6 +21,7 @@ export interface Profile extends ProfileFormData {
   is_online: boolean;
   total_likes?: number;
   total_dislikes?: number;
+  skills?: string[];
   created_at: string;
   updated_at: string;
 }

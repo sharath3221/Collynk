@@ -1,156 +1,294 @@
-import React from 'react';
-import { View, Text, ScrollView, Image, TouchableOpacity, SafeAreaView, ImageBackground, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, ScrollView, Image, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/supabase';
 import { useProfileStore } from '../../store/useProfileStore';
+import { GamificationService, GamificationProfile } from '../../services/gamification.service';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { Card } from '../../components/ui/Card';
+import { Avatar } from '../../components/ui/Avatar';
+import { Chip } from '../../components/ui/Chip';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { ProgressBar } from '../../components/ui/ProgressBar';
+import { SectionHeader } from '../../components/ui/SectionHeader';
+import { SkeletonProfile } from '../../components/ui/SkeletonLoader';
+import { Colors, BadgeDefinitions, XPConfig } from '../../constants/design-tokens';
+
+const CHIP_COLORS: Array<'primary' | 'secondary' | 'accent' | 'success' | 'warning'> = [
+  'primary', 'secondary', 'accent', 'success', 'warning',
+];
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { profile } = useProfileStore();
+  const { profile, fetchProfile } = useProfileStore();
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [gamification, setGamification] = useState<GamificationProfile | null>(null);
 
-  if (!profile) {
+  const loadData = useCallback(async () => {
+    try {
+      if (!profile) setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await fetchProfile(user.id);
+        try {
+          const summary = await GamificationService.getSummary();
+          setGamification(summary.profile);
+        } catch (_) {}
+      }
+    } catch (error) {
+      console.error('Error loading profile:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [fetchProfile, profile]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData])
+  );
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadData();
+  }, [loadData]);
+
+  if (loading && !profile && !refreshing) {
     return (
-      <View className="flex-1 bg-surface items-center justify-center">
-        <ActivityIndicator size="large" color="#4648d4" />
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+        <ScreenHeader
+          rightActions={
+            <TouchableOpacity 
+              className="w-10 h-10 rounded-full items-center justify-center bg-surface-container-low"
+              onPress={() => router.push('/settings')}
+            >
+              <MaterialIcons name="settings" size={22} color={Colors.outline} />
+            </TouchableOpacity>
+          }
+        />
+        <SkeletonProfile />
       </View>
     );
   }
 
-  // Pick colors for interest chips dynamically
-  const CHIP_COLORS = [
-    { bg: 'bg-primary/10', border: 'border-primary/5', text: 'text-primary' },
-    { bg: 'bg-secondary/10', border: 'border-secondary/5', text: 'text-secondary' },
-    { bg: 'bg-[#007cb1]/20', border: 'border-[#007cb1]/5', text: 'text-[#007cb1]' },
-    { bg: 'bg-[#5516be]/10', border: 'border-[#5516be]/5', text: 'text-[#5516be]' },
-    { bg: 'bg-error/10', border: 'border-error/5', text: 'text-error' },
+  if (!profile && !loading) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center p-6" style={{ paddingTop: insets.top }}>
+        <View className="w-24 h-24 rounded-full bg-primary/10 items-center justify-center mb-6">
+          <MaterialIcons name="account-circle" size={56} color={Colors.primary} />
+        </View>
+        <Text className="text-[24px] font-bold text-on-surface text-center mb-2">Profile Not Found</Text>
+        <Text className="text-[15px] text-outline text-center mb-8 max-w-[280px]">
+          Set up your campus profile to connect with peers and projects.
+        </Text>
+        <Button
+          title="Setup Profile"
+          onPress={() => router.push('/auth/profile-setup')}
+          icon="person-add"
+        />
+      </View>
+    );
+  }
+
+  // Calculate level from XP
+  const totalXp = gamification?.totalXp || 0;
+  const currentLevel = Math.floor(totalXp / XPConfig.levelMultiplier) + 1;
+  const xpInLevel = totalXp % XPConfig.levelMultiplier;
+  const xpProgress = xpInLevel / XPConfig.levelMultiplier;
+
+  // Badge earned logic
+  const earnedBadges = BadgeDefinitions.map(badge => ({
+    ...badge,
+    earned: (() => {
+      switch (badge.id) {
+        case 'first_talk': return (gamification?.conversationCount || 0) >= 1;
+        case '10_conversations': return (gamification?.conversationCount || 0) >= 10;
+        case 'campus_connector': return (gamification?.conversationCount || 0) >= 25;
+        case '7_day_streak': return (gamification?.currentStreak || 0) >= 7;
+        default: return false;
+      }
+    })(),
+  }));
+
+  const stats = [
+    { label: 'Conversations', value: gamification?.conversationCount || 0, icon: 'chat-bubble' as const, color: Colors.primary },
+    { label: 'Total XP', value: totalXp, icon: 'stars' as const, color: Colors.secondary },
+    { label: 'Day Streak', value: gamification?.currentStreak || 0, icon: 'local-fire-department' as const, color: '#ef4444' },
   ];
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {/* Top App Bar */}
-      <View className="flex-row justify-between items-center px-5 w-full h-16 bg-surface/80 border-b border-surface-variant z-50">
-        <View className="flex-row items-center gap-3">
-          <Image 
-            source={require('../../../assets/images/logo.png')} 
-            style={{ width: 32, height: 32, borderRadius: 16 }}
-            resizeMode="contain"
-          />
-          <Text className="text-[22px] font-bold text-primary">Campus Connect</Text>
-        </View>
-        <View className="flex-row items-center gap-3">
+      {/* Header */}
+      <ScreenHeader
+        rightActions={
           <TouchableOpacity 
-            className="w-10 h-10 rounded-full items-center justify-center bg-surface-container"
+            className="w-10 h-10 rounded-full items-center justify-center bg-surface-container-low"
             onPress={() => router.push('/settings')}
+            accessibilityLabel="Settings"
           >
-            <MaterialIcons name="settings" size={24} color="#767586" />
+            <MaterialIcons name="settings" size={22} color={Colors.outline} />
           </TouchableOpacity>
-        </View>
-      </View>
+        }
+      />
 
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
-        <View className="px-5 space-y-6 pt-6">
+      <ScrollView 
+        style={{ flex: 1 }}
+        className="flex-1" 
+        alwaysBounceVertical={true}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} colors={[Colors.primary]} />
+        }
+      >
+        <View className="px-5 gap-5 pt-6">
           
-          {/* Hero Section / Profile Card */}
-          <View className="w-full flex items-center bg-surface-container-low p-6 rounded-[24px] shadow-sm border border-surface-variant z-10">
-            <View className="relative">
-              {profile.avatar_url ? (
-                <Image 
-                  source={{ uri: profile.avatar_url }} 
-                  className="w-24 h-24 rounded-full border-4 border-white shadow-xl bg-surface-variant"
-                />
-              ) : (
-                <View className="w-24 h-24 rounded-full border-4 border-white shadow-xl bg-surface-variant items-center justify-center">
-                  <Text className="text-3xl font-bold text-on-surface-variant">{profile.name.charAt(0).toUpperCase()}</Text>
-                </View>
-              )}
-              <View className="absolute bottom-1 right-1 w-6 h-6 bg-sky-400 border-4 border-white rounded-full" />
-            </View>
-            <View className="items-center mt-4">
-              <Text className="text-[26px] font-bold text-on-surface">{profile.name}</Text>
-              <Text className="text-[14px] font-semibold text-primary tracking-wide uppercase mt-1">
-                {profile.department} • Year {profile.year}
+          {/* ── Profile Hero ──────────────────────────── */}
+          <View className="items-center gap-3">
+            <Avatar
+              uri={profile?.avatar_url}
+              name={profile?.name}
+              size="2xl"
+              status="online"
+              showRing
+            />
+            <View className="items-center gap-1">
+              <Text className="text-[26px] font-bold text-on-surface">{profile?.name}</Text>
+              <Text className="text-[14px] font-semibold text-primary tracking-wide">
+                {profile?.department} • Year {profile?.year}
               </Text>
             </View>
+            <TouchableOpacity 
+              onPress={() => router.push('/profile/edit')}
+              className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/20 mt-1"
+            >
+              <MaterialIcons name="edit" size={14} color={Colors.outline} />
+              <Text className="text-[13px] font-semibold text-on-surface-variant">Edit Profile</Text>
+            </TouchableOpacity>
           </View>
 
-          {/* Reputation Section */}
-          <View className="flex-row justify-between w-full pt-2 gap-4">
-            <View className="flex-1 bg-surface-container-low p-4 rounded-[20px] items-center justify-center border border-surface-variant shadow-sm flex-row gap-3">
-              <MaterialIcons name="thumb-up" size={24} color="#4648d4" />
-              <View className="items-center">
-                <Text className="text-[20px] font-bold text-on-surface">{profile.total_likes || 0}</Text>
-                <Text className="text-[12px] font-semibold text-outline uppercase tracking-wider">Likes</Text>
+          {/* ── Stats Row ─────────────────────────────── */}
+          <View className="flex-row gap-3">
+            {stats.map((stat) => (
+              <Card key={stat.label} variant="default" padding="md" className="flex-1 items-center">
+                <MaterialIcons name={stat.icon} size={22} color={stat.color} />
+                <Text className="text-[22px] font-extrabold text-on-surface mt-1">{stat.value}</Text>
+                <Text className="text-[11px] font-semibold text-outline uppercase tracking-wider mt-0.5">{stat.label}</Text>
+              </Card>
+            ))}
+          </View>
+
+          {/* ── XP & Level ────────────────────────────── */}
+          <Card variant="default" padding="lg">
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-row items-center gap-2">
+                <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center">
+                  <Text className="text-[14px] font-extrabold text-primary">{currentLevel}</Text>
+                </View>
+                <Text className="text-[15px] font-bold text-on-surface">Level {currentLevel}</Text>
               </View>
+              <TouchableOpacity 
+                onPress={() => router.push('/(tabs)/gamification')}
+                activeOpacity={0.7}
+              >
+                <Text className="text-[13px] font-semibold text-primary">View All Rewards →</Text>
+              </TouchableOpacity>
             </View>
-            <View className="flex-1 bg-surface-container-low p-4 rounded-[20px] items-center justify-center border border-surface-variant shadow-sm flex-row gap-3">
-              <MaterialIcons name="thumb-down" size={24} color="#ba1a1a" />
-              <View className="items-center">
-                <Text className="text-[20px] font-bold text-on-surface">{profile.total_dislikes || 0}</Text>
-                <Text className="text-[12px] font-semibold text-outline uppercase tracking-wider">Dislikes</Text>
+            <ProgressBar
+              progress={xpProgress}
+              label={`${xpInLevel} / ${XPConfig.levelMultiplier} XP`}
+              showPercentage
+            />
+          </Card>
+
+          {/* ── Achievement Badges ─────────────────────── */}
+          <View>
+            <SectionHeader 
+              title="Achievements" 
+              actionLabel={`${earnedBadges.filter(b => b.earned).length}/${earnedBadges.length}`}
+            />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 px-5">
+              <View className="flex-row gap-3">
+                {earnedBadges.map(badge => (
+                  <Badge
+                    key={badge.id}
+                    name={badge.name}
+                    icon={badge.icon}
+                    emoji={badge.emoji}
+                    earned={badge.earned}
+                  />
+                ))}
               </View>
+            </ScrollView>
+          </View>
+
+          {/* ── Campus Info ────────────────────────────── */}
+          <View>
+            <SectionHeader title="Campus" />
+            <Card variant="default" padding="lg">
+              <View className="gap-3.5">
+                <View className="flex-row items-center gap-3">
+                  <MaterialIcons name="school" size={20} color={Colors.primary} />
+                  <Text className="text-[15px] font-semibold text-on-surface">{profile?.college_name ? profile.college_name.replace('.com', '') : 'University'}</Text>
+                </View>
+                <View className="flex-row items-center gap-3">
+                  <MaterialIcons name="badge" size={20} color={Colors.outline} />
+                  <Text className="text-[14px] text-on-surface-variant">USN: {profile?.college_email ? profile.college_email.split('@')[0].toUpperCase() : 'N/A'}</Text>
+                </View>
+                <View className="flex-row items-center gap-3">
+                  <MaterialIcons name="email" size={20} color={Colors.outline} />
+                  <Text className="text-[14px] text-on-surface-variant">{profile?.college_email}</Text>
+                </View>
+                <View className="flex-row items-center gap-3">
+                  <MaterialIcons name="record-voice-over" size={20} color={Colors.outline} />
+                  <Text className="text-[14px] text-on-surface-variant">{profile?.preferred_language || 'English'} • {profile?.communication_level || 'Intermediate'}</Text>
+                </View>
+              </View>
+            </Card>
+          </View>
+
+          {/* ── Interests ──────────────────────────────── */}
+          <View>
+            <SectionHeader title="Interests" />
+            <View className="flex-row flex-wrap gap-2.5">
+              {profile?.interests && profile.interests.length > 0 ? profile.interests.map((interest: string, index: number) => (
+                <Chip
+                  key={`int-${index}`}
+                  label={interest}
+                  color={CHIP_COLORS[index % CHIP_COLORS.length]}
+                  variant="tonal"
+                />
+              )) : (
+                <Text className="text-on-surface-variant px-1 italic text-[14px]">No interests added yet.</Text>
+              )}
             </View>
           </View>
 
-          {/* Bio Section */}
-          <View className="pt-10 space-y-2">
-            <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Campus</Text>
-            <View className="bg-surface-container/50 p-5 rounded-[24px] shadow-sm border border-outline-variant/20 space-y-3">
-              <View className="flex-row items-center gap-3">
-                <MaterialIcons name="school" size={20} color="#4648d4" />
-                <Text className="text-[16px] font-bold text-on-surface-variant">{profile.college_name.replace('.com', '')}</Text>
-              </View>
-              <View className="flex-row items-center gap-3">
-                <MaterialIcons name="badge" size={20} color="#767586" />
-                <Text className="text-[14px] font-bold text-on-surface-variant">USN: {profile.college_email.split('@')[0].toUpperCase()}</Text>
-              </View>
-              <View className="flex-row items-center gap-3">
-                <MaterialIcons name="email" size={20} color="#767586" />
-                <Text className="text-[14px] text-on-surface-variant">{profile.college_email}</Text>
-              </View>
-              <View className="flex-row items-center gap-3">
-                <MaterialIcons name="record-voice-over" size={20} color="#767586" />
-                <Text className="text-[14px] text-on-surface-variant">{profile.preferred_language} • {profile.communication_level}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Interests Chips */}
-          <View className="space-y-4 pt-2">
-            <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Interests</Text>
-            <View className="flex-row flex-wrap gap-3">
-              {profile.interests && profile.interests.length > 0 ? profile.interests.map((interest, index) => {
-                const colors = CHIP_COLORS[index % CHIP_COLORS.length];
-                return (
-                  <View key={`int-${index}`} className={`px-5 py-2.5 rounded-full border ${colors.bg} ${colors.border}`}>
-                    <Text className={`text-[14px] font-bold ${colors.text}`}>{interest}</Text>
-                  </View>
-                );
-              }) : <Text className="text-on-surface-variant px-2 italic">No interests added yet.</Text>}
-            </View>
-          </View>
-
-          {/* Skills Chips */}
-          <View className="space-y-4 pt-4 mb-4">
-            <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Skills</Text>
-            <View className="flex-row flex-wrap gap-3">
-              {profile.skills && profile.skills.length > 0 ? profile.skills.map((skill, index) => {
-                // Use a slightly different color rotation for skills
-                const colors = CHIP_COLORS[(index + 2) % CHIP_COLORS.length];
-                return (
-                  <View key={`skill-${index}`} className={`px-5 py-2.5 rounded-lg border ${colors.bg} ${colors.border}`}>
-                    <Text className={`text-[14px] font-bold ${colors.text}`}>{skill}</Text>
-                  </View>
-                );
-              }) : <Text className="text-on-surface-variant px-2 italic">No skills added yet.</Text>}
+          {/* ── Skills ─────────────────────────────────── */}
+          <View>
+            <SectionHeader title="Skills" />
+            <View className="flex-row flex-wrap gap-2.5">
+              {profile?.skills && profile.skills.length > 0 ? profile.skills.map((skill: string, index: number) => (
+                <Chip
+                  key={`skill-${index}`}
+                  label={skill}
+                  color={CHIP_COLORS[(index + 2) % CHIP_COLORS.length]}
+                  variant="outlined"
+                />
+              )) : (
+                <Text className="text-on-surface-variant px-1 italic text-[14px]">No skills added yet.</Text>
+              )}
             </View>
           </View>
 
         </View>
       </ScrollView>
-
     </View>
   );
 }

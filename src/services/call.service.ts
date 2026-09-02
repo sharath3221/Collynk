@@ -11,37 +11,56 @@ export const CallService = {
    * securely via a Supabase Edge Function.
    */
   async fetchCallToken(matchId: string, userId: string): Promise<CallTokenResponse> {
-    const backendUrl = process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL || 'http://localhost:3000';
-    
-    try {
-      const response = await fetch(`${backendUrl}/get-livekit-token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          roomName: matchId,
-          participantName: userId,
-        }),
-      });
+    const candidateUrls = [
+      process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL,
+      'http://10.176.94.86:3000',
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+    ].filter(Boolean) as string[];
 
-      if (!response.ok) {
-        throw new Error(`Server returned ${response.status}`);
+    const uniqueUrls = Array.from(new Set(candidateUrls));
+    let lastError: any = null;
+
+    for (const backendUrl of uniqueUrls) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+        const response = await fetch(`${backendUrl}/get-livekit-token`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            roomName: matchId,
+            participantName: userId,
+          }),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data.token || !data.wsUrl) {
+          throw new Error('Invalid response from token service');
+        }
+
+        return {
+          token: data.token,
+          wsUrl: data.wsUrl,
+        };
+      } catch (err) {
+        lastError = err;
+        // Try next candidate URL
       }
-
-      const data = await response.json();
-
-      if (!data.token || !data.wsUrl) {
-        throw new Error('Invalid response from token service');
-      }
-      
-      return {
-        token: data.token,
-        wsUrl: data.wsUrl,
-      };
-    } catch (error) {
-      throw new Error(`Failed to get call token: ${error.message}`);
     }
+
+    throw new Error(`Failed to get call token: ${lastError?.message || 'Connection failed'}`);
   },
 
   /**

@@ -52,12 +52,25 @@ module.exports = {
         "on-surface": "var(--color-on-surface)",
         "on-tertiary-container": "var(--color-on-tertiary-container)",
         "secondary-container": "var(--color-secondary-container)",
-        "on-primary-fixed": "var(--color-on-primary-fixed)"
+        "on-primary-fixed": "var(--color-on-primary-fixed)",
+        "success": "var(--color-success)",
+        "success-container": "var(--color-success-container)",
+        "on-success": "var(--color-on-success)",
+        "warning": "var(--color-warning)",
+        "warning-container": "var(--color-warning-container)",
+        "on-warning": "var(--color-on-warning)",
+        "accent": "var(--color-accent)",
+        "accent-container": "var(--color-accent-container)"
       },
       borderRadius: {
         "DEFAULT": "0.25rem",
-        "lg": "0.5rem",
-        "xl": "0.75rem",
+        "sm": "0.375rem",
+        "md": "0.5rem",
+        "lg": "0.75rem",
+        "xl": "1rem",
+        "2xl": "1.25rem",
+        "3xl": "1.5rem",
+        "4xl": "2rem",
         "full": "9999px"
       },
       spacing: {

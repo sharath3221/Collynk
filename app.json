@@ -1,16 +1,16 @@
 {
   "expo": {
-    "name": "Campus Connect",
-    "slug": "temp-app",
+    "name": "Collynk",
+    "slug": "collynk",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
-    "scheme": "campus-connect",
+    "scheme": "collynk",
     "userInterfaceStyle": "automatic",
     "ios": {
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Campus Connect requires microphone access for voice calls.",
-        "NSCameraUsageDescription": "Campus Connect requires camera access for video calls."
+        "NSMicrophoneUsageDescription": "Collynk requires microphone access for voice calls.",
+        "NSCameraUsageDescription": "Collynk requires camera access for video calls."
       },
       "bundleIdentifier": "com.campusconnect.app"
     },
@@ -44,8 +44,8 @@
       [
         "@livekit/react-native-expo-plugin",
         {
-          "microphonePermission": "Campus Connect requires microphone access for voice and video calls.",
-          "cameraPermission": "Campus Connect requires camera access for video calls."
+          "microphonePermission": "Collynk requires microphone access for voice and video calls.",
+          "cameraPermission": "Collynk requires camera access for video calls."
         }
       ],
       [

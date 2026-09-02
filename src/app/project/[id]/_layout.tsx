@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { Slot, useLocalSearchParams, useRouter, useSegments } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useColorScheme } from 'nativewind';
 import { BlurView } from 'expo-blur';
@@ -10,7 +10,6 @@ export default function ProjectWorkspaceLayout() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const segments = useSegments();
-  const insets = useSafeAreaInsets();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -22,10 +21,11 @@ export default function ProjectWorkspaceLayout() {
     { name: 'Overview', route: 'index', icon: 'dashboard' },
     { name: 'Chat', route: 'chat', icon: 'chat' },
     { name: 'Tasks', route: 'tasks', icon: 'check-circle' },
+    { name: 'Teammates', route: 'teammates', icon: 'people' },
   ];
 
   return (
-    <View className="flex-1" style={{ backgroundColor: isDark ? '#121212' : '#f9f9f9', paddingTop: insets.top }}>
+    <SafeAreaView className="flex-1" style={{ backgroundColor: isDark ? '#121212' : '#f9f9f9' }} edges={['top']}>
       {/* Header */}
       <View className="px-4 py-3 flex-row items-center border-b border-outline/20">
         <TouchableOpacity onPress={() => router.back()} className="mr-4">
@@ -67,6 +67,6 @@ export default function ProjectWorkspaceLayout() {
       <View className="flex-1">
         <Slot />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

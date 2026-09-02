@@ -25,6 +25,10 @@ export default function CreateEventScreen() {
   
   const [isCollegeExclusive, setIsCollegeExclusive] = useState(false);
   
+  const [teamRegistrationRequired, setTeamRegistrationRequired] = useState(false);
+  const [minTeamSize, setMinTeamSize] = useState('1');
+  const [maxTeamSize, setMaxTeamSize] = useState('1');
+  
   const [eventDate, setEventDate] = useState(new Date(Date.now() + 86400000)); // Default to tomorrow
   const [showDatePicker, setShowDatePicker] = useState(false);
   
@@ -96,7 +100,28 @@ export default function CreateEventScreen() {
         return;
       }
 
-      await CampusService.createEvent(selectedClubId, title, description, eventDate, location, imageBase64, parsedPrice, isCollegeExclusive);
+      const minSize = teamRegistrationRequired ? parseInt(minTeamSize) : 1;
+      const maxSize = teamRegistrationRequired ? parseInt(maxTeamSize) : 1;
+
+      if (teamRegistrationRequired && (isNaN(minSize) || isNaN(maxSize) || minSize < 1 || maxSize < minSize)) {
+        Alert.alert('Error', 'Please enter valid minimum and maximum team sizes.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      await CampusService.createEvent(
+        selectedClubId, 
+        title, 
+        description, 
+        eventDate, 
+        location, 
+        imageBase64, 
+        parsedPrice, 
+        isCollegeExclusive,
+        teamRegistrationRequired,
+        minSize,
+        maxSize
+      );
       
       Alert.alert(
         'Event Created!',
@@ -261,6 +286,47 @@ export default function CreateEventScreen() {
               thumbColor="#ffffff"
             />
           </View>
+        </View>
+
+        <View className="mb-6">
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-1 mr-4">
+              <Text className="text-[14px] font-bold text-on-surface">Team Registration Required?</Text>
+              <Text className="text-[12px] text-on-surface-variant mt-1">Participants will register as a team. The Team Lead pays the full fee.</Text>
+            </View>
+            <Switch
+              value={teamRegistrationRequired}
+              onValueChange={setTeamRegistrationRequired}
+              trackColor={{ false: '#767586', true: '#4648d4' }}
+              thumbColor="#ffffff"
+            />
+          </View>
+          {teamRegistrationRequired && (
+            <View className="flex-row gap-4 mt-2">
+              <View className="flex-1">
+                <Text className="text-[14px] font-bold text-on-surface mb-2">Min Team Size</Text>
+                <TextInput
+                  className="w-full bg-surface-variant rounded-xl p-4 text-[16px] text-on-surface"
+                  placeholder="e.g. 2"
+                  placeholderTextColor="#767586"
+                  keyboardType="numeric"
+                  value={minTeamSize}
+                  onChangeText={setMinTeamSize}
+                />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[14px] font-bold text-on-surface mb-2">Max Team Size</Text>
+                <TextInput
+                  className="w-full bg-surface-variant rounded-xl p-4 text-[16px] text-on-surface"
+                  placeholder="e.g. 4"
+                  placeholderTextColor="#767586"
+                  keyboardType="numeric"
+                  value={maxTeamSize}
+                  onChangeText={setMaxTeamSize}
+                />
+              </View>
+            </View>
+          )}
         </View>
 
         <View className="mb-6">

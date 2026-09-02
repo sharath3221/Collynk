@@ -44,3 +44,5 @@ example
 /android
 campus-backend/.env
 *.apk
+.idea/
+test_feedback*.js

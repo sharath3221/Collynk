@@ -1,15 +1,51 @@
-import { View, Text, TouchableOpacity, Switch } from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, Switch, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useColorScheme } from 'nativewind';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../lib/supabase';
+import { ScreenHeader } from '../components/ui/ScreenHeader';
+import { Card } from '../components/ui/Card';
+import { Brand, Colors } from '../constants/design-tokens';
+
+interface SettingRowProps {
+  icon: keyof typeof MaterialIcons.glyphMap;
+  title: string;
+  onPress?: () => void;
+  rightElement?: React.ReactNode;
+  danger?: boolean;
+}
+
+function SettingRow({ icon, title, onPress, rightElement, danger }: SettingRowProps) {
+  const content = (
+    <View className="flex-row items-center justify-between py-3">
+      <View className="flex-row items-center gap-4">
+        <View className={`w-10 h-10 rounded-full items-center justify-center ${danger ? 'bg-error/10' : 'bg-surface-variant'}`}>
+          <MaterialIcons name={icon} size={20} color={danger ? Colors.error : Colors.primary} />
+        </View>
+        <Text className={`text-[16px] font-semibold ${danger ? 'text-error' : 'text-on-surface'}`}>{title}</Text>
+      </View>
+      {rightElement || (
+        <MaterialIcons name="chevron-right" size={24} color={Colors.outlineVariant} />
+      )}
+    </View>
+  );
+
+  if (onPress) {
+    return (
+      <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
+        {content}
+      </TouchableOpacity>
+    );
+  }
+  return <View>{content}</View>;
+}
 
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colorScheme, setColorScheme } = useColorScheme();
-  
   const isDarkMode = colorScheme === 'dark';
 
   const toggleDarkMode = () => {
@@ -18,83 +54,60 @@ export default function SettingsScreen() {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    // AuthGuard will handle routing to login automatically
   };
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {/* Top Bar */}
-      <View className="flex-row items-center px-4 w-full h-16 bg-surface/80 border-b border-surface-variant">
-        <TouchableOpacity 
-          className="w-10 h-10 items-center justify-center rounded-full bg-surface-container"
-          onPress={() => {
-            if (router.canGoBack()) {
-              router.back();
-            } else {
-              router.push('/(tabs)/profile');
-            }
-          }}
-        >
-          <MaterialIcons name="arrow-back" size={24} color="#767586" />
-        </TouchableOpacity>
-        <Text className="text-[20px] font-bold text-primary ml-4">Settings</Text>
-      </View>
+      <ScreenHeader title="Settings" showBack onBack={() => router.back()} />
 
-      <View className="p-5 space-y-6">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 60 }}>
         
-        {/* Account Section */}
-        <View className="space-y-4">
-          <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Account</Text>
-          <View className="bg-surface-container-low rounded-[20px] overflow-hidden border border-surface-variant shadow-sm">
-            <TouchableOpacity 
-              className="flex-row items-center justify-between p-4"
-              onPress={() => router.push('/profile/edit')}
-            >
-              <View className="flex-row items-center gap-3">
-                <MaterialIcons name="person" size={24} color="#4648d4" />
-                <Text className="text-[16px] font-semibold text-on-surface">Edit Profile</Text>
-              </View>
-              <MaterialIcons name="chevron-right" size={24} color="#767586" />
-            </TouchableOpacity>
-          </View>
-        </View>
+        <Text className="text-[13px] font-bold text-outline-variant uppercase tracking-widest mb-3 ml-2">Account</Text>
+        <Card variant="default" padding="md" className="mb-8">
+          <SettingRow icon="person" title="Edit Profile" onPress={() => router.push('/profile/edit')} />
+          <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
+          <SettingRow icon="notifications" title="Notifications" onPress={() => {}} />
+          <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
+          <SettingRow icon="lock" title="Privacy & Safety" onPress={() => {}} />
+        </Card>
 
-        {/* Preferences Section */}
-        <View className="space-y-4 pt-4">
-          <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2">Preferences</Text>
-          <View className="bg-surface-container-low rounded-[20px] overflow-hidden border border-surface-variant shadow-sm">
-            <View className="flex-row items-center justify-between p-4">
-              <View className="flex-row items-center gap-3">
-                <MaterialIcons name="dark-mode" size={24} color="#4648d4" />
-                <Text className="text-[16px] font-semibold text-on-surface">Dark Mode</Text>
-              </View>
+        <Text className="text-[13px] font-bold text-outline-variant uppercase tracking-widest mb-3 ml-2">Preferences</Text>
+        <Card variant="default" padding="md" className="mb-8">
+          <SettingRow 
+            icon={isDarkMode ? "dark-mode" : "light-mode"} 
+            title="Dark Mode" 
+            rightElement={
               <Switch 
                 value={isDarkMode} 
                 onValueChange={toggleDarkMode} 
-                trackColor={{ false: "#767586", true: "#4648d4" }}
+                trackColor={{ false: Colors.outlineVariant, true: Colors.primary }}
                 thumbColor="#FFFFFF"
               />
-            </View>
-          </View>
+            }
+          />
+          <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
+          <SettingRow icon="language" title="Language" onPress={() => {}} />
+        </Card>
+
+        <Text className="text-[13px] font-bold text-outline-variant uppercase tracking-widest mb-3 ml-2">About</Text>
+        <Card variant="default" padding="md" className="mb-8">
+          <SettingRow icon="info" title={`About ${Brand.name}`} onPress={() => {}} />
+          <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
+          <SettingRow icon="help" title="Help Center" onPress={() => {}} />
+        </Card>
+
+        <Text className="text-[13px] font-bold text-error uppercase tracking-widest mb-3 ml-2">Danger Zone</Text>
+        <Card variant="default" padding="md" className="border-error/20">
+          <SettingRow icon="logout" title="Sign Out" danger onPress={handleSignOut} />
+          <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
+          <SettingRow icon="delete-forever" title="Delete Account" danger onPress={() => {}} />
+        </Card>
+
+        <View className="items-center mt-8 mb-4">
+          <Text className="text-[12px] text-outline font-medium">{Brand.name} v1.0.0</Text>
         </View>
 
-        {/* Danger Zone */}
-        <View className="space-y-4 pt-8">
-          <Text className="text-[14px] font-semibold text-outline-variant uppercase tracking-widest px-2 text-error">Account Actions</Text>
-          <View className="bg-surface-container-low rounded-[20px] overflow-hidden border border-error/20 shadow-sm">
-            <TouchableOpacity 
-              className="flex-row items-center justify-between p-4 bg-error/5"
-              onPress={handleSignOut}
-            >
-              <View className="flex-row items-center gap-3">
-                <MaterialIcons name="logout" size={24} color="#ba1a1a" />
-                <Text className="text-[16px] font-semibold text-error">Sign Out</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-      </View>
+      </ScrollView>
     </View>
   );
 }

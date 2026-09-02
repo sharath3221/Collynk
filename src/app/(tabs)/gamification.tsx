@@ -23,7 +23,7 @@ export default function GamificationScreen() {
       setProfile(summary.profile);
       setChallenge(summary.challenge);
     } catch (e) {
-      console.error(e);
+      console.warn(e);
     } finally {
       setLoading(false);
       setRefreshing(false);

@@ -88,7 +88,7 @@ export default function CreateProjectScreen() {
 
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 100 }}>
           
-          <View className="mb-6 rounded-2xl overflow-hidden border border-outline/20">
+          <View className="mb-6 rounded-2xl overflow-hidden bg-surface-variant/10">
             <BlurView intensity={isDark ? 20 : 50} tint={isDark ? 'dark' : 'light'} className="p-5">
               
               <Text className="text-on-surface font-semibold mb-2">Project Name</Text>
@@ -97,7 +97,7 @@ export default function CreateProjectScreen() {
                 onChangeText={setTitle}
                 placeholder="E.g., AI Resume Analyzer"
                 placeholderTextColor={isDark ? '#908fa0' : '#888'}
-                className="bg-surface-variant/50 text-on-surface px-4 py-3 rounded-lg border border-outline/20 mb-5"
+                className={`bg-surface-variant/50 text-on-surface px-4 py-3 rounded-lg border mb-5 ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}
               />
 
               <Text className="text-on-surface font-semibold mb-2">Description</Text>
@@ -109,7 +109,7 @@ export default function CreateProjectScreen() {
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
-                className="bg-surface-variant/50 text-on-surface px-4 py-3 rounded-lg border border-outline/20 mb-5 min-h-[100px]"
+                className={`bg-surface-variant/50 text-on-surface px-4 py-3 rounded-lg border mb-5 min-h-[100px] ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}
               />
 
               <Text className="text-on-surface font-semibold mb-2">Category</Text>
@@ -118,7 +118,7 @@ export default function CreateProjectScreen() {
                   <TouchableOpacity
                     key={c}
                     onPress={() => setCategory(c)}
-                    className={`px-4 py-2 rounded-full mr-2 border ${category === c ? 'bg-primary border-primary' : 'bg-surface border-outline/30'}`}
+                    className={`px-4 py-2 rounded-full mr-2 border ${category === c ? 'bg-primary border-primary' : `bg-surface ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}`}
                   >
                     <Text className={`font-medium ${category === c ? (isDark ? 'text-[#1a1a1a]' : 'text-white') : 'text-on-surface-variant'}`}>{c}</Text>
                   </TouchableOpacity>
@@ -126,7 +126,7 @@ export default function CreateProjectScreen() {
               </ScrollView>
 
               <Text className="text-on-surface font-semibold mb-2">Difficulty</Text>
-              <View className="flex-row bg-surface-variant/50 p-1 rounded-lg border border-outline/20 mb-5">
+              <View className={`flex-row bg-surface-variant/50 p-1 rounded-lg border mb-5 ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}>
                 {difficulties.map(d => (
                   <TouchableOpacity
                     key={d}
@@ -138,7 +138,7 @@ export default function CreateProjectScreen() {
                 ))}
               </View>
 
-              <View className="flex-row items-center justify-between mb-5 bg-surface-variant/30 p-4 rounded-lg border border-outline/20">
+              <View className={`flex-row items-center justify-between mb-5 bg-surface-variant/30 p-4 rounded-lg border ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}>
                 <Text className="text-on-surface font-semibold">Maximum Members</Text>
                 <View className="flex-row items-center">
                   <TouchableOpacity 
@@ -157,7 +157,7 @@ export default function CreateProjectScreen() {
                 </View>
               </View>
 
-              <View className="flex-row items-center justify-between bg-surface-variant/30 p-4 rounded-lg border border-outline/20">
+              <View className={`flex-row items-center justify-between bg-surface-variant/30 p-4 rounded-lg border ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}>
                 <View>
                   <Text className="text-on-surface font-semibold">Remote Only</Text>
                   <Text className="text-on-surface-variant text-xs">Is this an online-only project?</Text>
@@ -175,7 +175,7 @@ export default function CreateProjectScreen() {
         </ScrollView>
 
         {/* Bottom Actions */}
-        <View className="px-5 py-4 border-t border-surface-variant flex-row">
+        <View className="px-5 py-4 border-t border-surface-variant flex-row" style={{ paddingBottom: Platform.OS === 'android' ? 80 : 16 }}>
           <TouchableOpacity 
             className="flex-1 py-3 rounded-full border border-primary mr-2 items-center justify-center"
           >

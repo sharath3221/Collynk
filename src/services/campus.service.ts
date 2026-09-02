@@ -20,6 +20,9 @@ export interface CampusEvent {
   location: string;
   image_url: string | null;
   price?: number;
+  team_registration_required?: boolean;
+  min_team_size?: number;
+  max_team_size?: number;
   clubs?: {
     name: string;
   };
@@ -28,18 +31,32 @@ export interface CampusEvent {
 
 export class CampusService {
   /**
-   * Fetch approved clubs for a given college
+   * Fetch approved clubs for a given college (or all approved clubs if not specified)
    */
-  static async getApprovedClubs(collegeName: string): Promise<Club[]> {
-    const { data, error } = await supabase
+  static async getApprovedClubs(collegeName?: string): Promise<Club[]> {
+    let query = supabase
       .from('clubs')
       .select('*')
-      .eq('status', 'approved')
-      .eq('college_name', collegeName);
+      .in('status', ['approved', 'pending']);
+
+    if (collegeName && collegeName.trim()) {
+      query = query.ilike('college_name', collegeName.trim());
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       console.error('Error fetching clubs:', error);
       throw error;
+    }
+
+    // Fallback: If no clubs match the specific college_name string, return all approved/pending clubs
+    if ((!data || data.length === 0) && collegeName) {
+      const fallback = await supabase
+        .from('clubs')
+        .select('*')
+        .in('status', ['approved', 'pending']);
+      return fallback.data || [];
     }
 
     return data || [];
@@ -208,7 +225,7 @@ export class CampusService {
         college_name: collegeName,
         owner_id: ownerId,
         logo_url: logoUrl,
-        status: 'pending' // Default via DB, but good to be explicit
+        status: 'pending' // Defaults to pending as requested
       });
 
     if (error) {
@@ -268,7 +285,10 @@ export class CampusService {
     location: string, 
     base64Image: string | null,
     price: number = 0,
-    isCollegeExclusive: boolean = false
+    isCollegeExclusive: boolean = false,
+    teamRegistrationRequired: boolean = false,
+    minTeamSize: number = 1,
+    maxTeamSize: number = 1
   ) {
     let imageUrl = null;
     
@@ -292,7 +312,10 @@ export class CampusService {
         location,
         price,
         image_url: imageUrl,
-        is_college_exclusive: isCollegeExclusive
+        is_college_exclusive: isCollegeExclusive,
+        team_registration_required: teamRegistrationRequired,
+        min_team_size: minTeamSize,
+        max_team_size: maxTeamSize
       })
       .select()
       .single();
@@ -340,5 +363,155 @@ export class CampusService {
       return new Set();
     }
     return new Set(data.map(item => item.club_id));
+  }
+
+  // --- Team Registration Methods ---
+
+  static async createEventTeam(eventId: string, teamName: string, leadUserId: string) {
+    const { data, error } = await supabase
+      .from('event_teams')
+      .insert({
+        event_id: eventId,
+        name: teamName,
+        lead_user_id: leadUserId,
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
+  static async inviteTeamMember(teamId: string, email: string) {
+    const { data, error } = await supabase
+      .from('event_team_members')
+      .insert({
+        team_id: teamId,
+        invite_email: email,
+        status: 'pending',
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    
+    // Create notification if user exists
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('college_email', email)
+      .single();
+      
+    if (profile?.id) {
+      const { data: team } = await supabase.from('event_teams').select('name').eq('id', teamId).single();
+      
+      await supabase.from('notifications').insert({
+        user_id: profile.id,
+        title: 'Team Invitation',
+        message: `You have been invited to join the team ${team?.name || 'for an event'}.`,
+        type: 'team_invite',
+        reference_id: teamId
+      });
+    }
+
+    return data;
+  }
+
+  static async acceptTeamInvitation(teamId: string, userId: string) {
+    // If the invite was by email, we need to find it and update it with user_id
+    // Wait, first try to see if there's a pending invite for this user_id or their email
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('college_email')
+      .eq('id', userId)
+      .single();
+
+    const email = profile?.college_email;
+
+    if (email) {
+      // Try to update email based invite
+      const { error: updateError } = await supabase
+        .from('event_team_members')
+        .update({ user_id: userId, status: 'accepted' })
+        .eq('team_id', teamId)
+        .eq('invite_email', email);
+        
+      if (updateError) {
+        // Maybe invited directly by id? (Not supported in UI yet, but just in case)
+        const { error: idError } = await supabase
+          .from('event_team_members')
+          .update({ status: 'accepted' })
+          .eq('team_id', teamId)
+          .eq('user_id', userId);
+        if (idError) throw idError;
+      }
+    } else {
+       throw new Error('User email not found for invitation.');
+    }
+  }
+
+  static async rejectTeamInvitation(teamId: string, userId: string, email: string) {
+    const { error } = await supabase
+      .from('event_team_members')
+      .update({ status: 'rejected' })
+      .match({ team_id: teamId, invite_email: email });
+    if (error) throw error;
+  }
+
+  static async removeTeamMember(memberId: string) {
+    const { error } = await supabase
+      .from('event_team_members')
+      .delete()
+      .eq('id', memberId);
+    if (error) throw error;
+  }
+
+  static async getTeamDetailsForEvent(eventId: string, userId: string) {
+    // Check if lead
+    const { data: leadTeam } = await supabase
+      .from('event_teams')
+      .select('id, name')
+      .eq('event_id', eventId)
+      .eq('lead_user_id', userId)
+      .single();
+
+    if (leadTeam) {
+      return { teamId: leadTeam.id, isLead: true, name: leadTeam.name };
+    }
+
+    // Check if member
+    const { data: memberTeam } = await supabase
+      .from('event_team_members')
+      .select('team_id, status, event_teams!inner(event_id, name)')
+      .eq('user_id', userId)
+      .eq('event_teams.event_id', eventId)
+      .single();
+
+    if (memberTeam) {
+      return { 
+        teamId: memberTeam.team_id, 
+        isLead: false, 
+        status: memberTeam.status, 
+        name: (memberTeam as any).event_teams.name 
+      };
+    }
+
+    return null;
+  }
+
+  static async getTeamMembers(teamId: string) {
+    const { data, error } = await supabase
+      .from('event_team_members')
+      .select(`
+        id,
+        user_id,
+        invite_email,
+        status,
+        profiles(name, avatar_url, college_email)
+      `)
+      .eq('team_id', teamId);
+      
+    if (error) throw error;
+    return data || [];
   }
 }

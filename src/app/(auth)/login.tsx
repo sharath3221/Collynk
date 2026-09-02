@@ -4,6 +4,7 @@ import { Svg, Path } from 'react-native-svg';
 import { AuthService } from '../../services/auth.service';
 import { LoginSchema, OtpSchema } from '../../core/validation/auth';
 import { z } from 'zod';
+import { Brand, Colors } from '../../constants/design-tokens';
 
 function GoogleIcon() {
   return (
@@ -40,38 +41,44 @@ export default function LoginScreen() {
   };
 
   return (
-    <View className="flex-1 items-center justify-center px-5 py-6 bg-surface">
-      {/* Visual Atmosphere Elements */}
-      <View pointerEvents="none" className="absolute top-0 right-0 -z-10 w-1/3 h-1/3 opacity-10 bg-primary rounded-full" />
-      <View pointerEvents="none" className="absolute bottom-0 left-0 -z-10 w-1/4 h-1/4 opacity-10 bg-secondary rounded-full" />
+    <View className="flex-1 items-center justify-center px-5 py-6 bg-background">
+      {/* Visual Atmosphere */}
+      <View pointerEvents="none" className="absolute top-[-10%] right-[-15%] w-[60%] aspect-square opacity-[0.06] bg-primary rounded-full" />
+      <View pointerEvents="none" className="absolute bottom-[-5%] left-[-10%] w-[40%] aspect-square opacity-[0.06] bg-secondary rounded-full" />
 
-      {/* Branding & Header Section */}
-      <View className="items-center w-full max-w-md mb-6">
-        <View className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center p-2 mb-2 shadow-sm">
+      {/* Branding */}
+      <View className="items-center w-full max-w-md mb-8">
+        <View className="w-16 h-16 rounded-2xl bg-surface-container-lowest flex items-center justify-center p-2 mb-4 border border-outline-variant/10"
+          style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3 }}
+        >
           <Image 
-            source={{ uri: "https://lh3.googleusercontent.com/aida-public/AB6AXuCm8CS1C-Nea9gOOFRta7RYIfjmpXmaLKkh35JKldhZ1mYQoNR7zSd3W1KREXQpL8KncCYB6uySmqJ_BdxTbutcAooPLRRk0qWjO0cAtZjHvvBP-vbVpPtYkwjoIuZl4JmUiBckjjZgWMuA6KL2S_Fc1KEck_FTpmyCe-oFttpthVuAw_7X8_jcbja6zyvljoE1U9RN20XFKmXmYUVXrTseX-3IaXcpvJhjMGN4ZQceA59VwvG6TxSHrrJ6Jslq4k4QRVQ69x-j2Fg" }}
+            source={require('../../../assets/images/logo.png')}
             className="w-full h-full"
             resizeMode="contain"
           />
         </View>
-        <Text className="text-[26px] font-bold text-on-surface text-center mb-2">
-          Join Campus Connect
+        <Text className="text-[28px] font-bold text-on-surface text-center mb-2">
+          Join {Brand.name}
         </Text>
-        <Text className="text-[16px] text-outline text-center">
+        <Text className="text-[16px] font-semibold text-primary mb-1">
+          {Brand.tagline}
+        </Text>
+        <Text className="text-[14px] text-outline text-center max-w-[280px]">
           The smart-social ecosystem for students to network, study, and thrive together.
         </Text>
       </View>
 
-      {/* Authentication Card */}
-      <View className="w-full max-w-md bg-white/60 border border-white/20 rounded-[32px] p-8 mb-6 shadow-sm">
-        
+      {/* Auth Card */}
+      <View className="w-full max-w-md bg-surface-container-lowest border border-outline-variant/15 rounded-3xl p-6 mb-6"
+        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 }}
+      >
         <View>
           <View className="mb-4">
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">University Email</Text>
+            <Text className="text-[13px] font-semibold text-on-surface-variant mb-2 px-1">University Email</Text>
             <TextInput 
-              className={`w-full h-14 pl-4 pr-4 rounded-xl bg-white border ${errorMsg ? 'border-error' : 'border-surface-variant'} text-[16px]`}
+              className={`w-full h-14 px-4 rounded-2xl bg-surface-container-low text-[16px] text-on-surface border ${errorMsg ? 'border-error' : 'border-outline-variant/20'}`}
               placeholder="you@university.edu"
-              placeholderTextColor="#767586"
+              placeholderTextColor={Colors.outline}
               keyboardType="email-address"
               autoCapitalize="none"
               value={email}
@@ -83,11 +90,11 @@ export default function LoginScreen() {
           </View>
 
           <View className="mb-4">
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Password</Text>
+            <Text className="text-[13px] font-semibold text-on-surface-variant mb-2 px-1">Password</Text>
             <TextInput 
-              className={`w-full h-14 pl-4 pr-4 rounded-xl bg-white border ${errorMsg ? 'border-error' : 'border-surface-variant'} text-[16px]`}
+              className={`w-full h-14 px-4 rounded-2xl bg-surface-container-low text-[16px] text-on-surface border ${errorMsg ? 'border-error' : 'border-outline-variant/20'}`}
               placeholder="Enter your password"
-              placeholderTextColor="#767586"
+              placeholderTextColor={Colors.outline}
               secureTextEntry
               autoCapitalize="none"
               value={password}
@@ -96,39 +103,47 @@ export default function LoginScreen() {
                 setErrorMsg(null);
               }}
             />
-            {errorMsg && <Text className="text-[12px] text-error mt-1 px-1">{errorMsg}</Text>}
+            {errorMsg && <Text className="text-[12px] text-error mt-1.5 px-1">{errorMsg}</Text>}
           </View>
 
-          <View className="mt-2 space-y-4">
+          <View className="mt-2 gap-4">
             <Pressable 
-              className="w-full h-14 bg-primary items-center justify-center rounded-xl disabled:opacity-50 active:opacity-80"
+              className="w-full h-14 bg-primary items-center justify-center rounded-2xl active:opacity-80"
               onPress={handleLogin}
               disabled={loading}
+              style={loading ? { opacity: 0.5 } : {}}
+              accessibilityRole="button"
+              accessibilityLabel="Log in"
             >
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text className="text-white font-bold text-[16px]">Log In</Text>
+                <Text className="text-on-primary font-bold text-[16px]">Log In</Text>
               )}
             </Pressable>
 
-            <View className="flex-row items-center gap-4 py-2">
-              <View className="h-[1px] flex-1 bg-outline-variant/30" />
-              <Text className="text-[12px] text-outline uppercase tracking-widest">or</Text>
-              <View className="h-[1px] flex-1 bg-outline-variant/30" />
+            <View className="flex-row items-center gap-4 py-1">
+              <View className="h-[1px] flex-1 bg-outline-variant/20" />
+              <Text className="text-[11px] text-outline uppercase tracking-widest font-semibold">or</Text>
+              <View className="h-[1px] flex-1 bg-outline-variant/20" />
             </View>
 
-            <Pressable className="w-full h-14 bg-white border border-outline-variant/30 items-center justify-center flex-row gap-3 rounded-xl active:opacity-80">
+            <Pressable 
+              className="w-full h-14 bg-surface-container-low border border-outline-variant/20 items-center justify-center flex-row gap-3 rounded-2xl active:opacity-80"
+              accessibilityRole="button"
+              accessibilityLabel="Continue with Google"
+            >
               <GoogleIcon />
-              <Text className="text-on-surface-variant font-bold text-[16px]">Continue with Google</Text>
+              <Text className="text-on-surface font-bold text-[15px]">Continue with Google</Text>
             </Pressable>
           </View>
         </View>
 
         {/* Security Note */}
-        <View className="bg-primary/5 rounded-2xl p-4 flex-row gap-4 items-start mt-6 border border-primary/10">
-          <View className="flex-1 space-y-1">
-            <Text className="text-[14px] font-bold text-primary mb-1">Student ID Verification</Text>
+        <View className="bg-primary/5 rounded-2xl p-4 flex-row gap-3 items-start mt-5 border border-primary/10">
+          <MaterialIconsWrapper name="verified-user" size={20} color={Colors.primary} />
+          <View className="flex-1">
+            <Text className="text-[13px] font-bold text-primary mb-1">Student ID Verification</Text>
             <Text className="text-[12px] text-on-surface-variant leading-relaxed">
               To maintain a secure campus environment, all members must verify their status via institutional credentials.
             </Text>
@@ -136,9 +151,9 @@ export default function LoginScreen() {
         </View>
       </View>
 
-      {/* Footer Links */}
-      <View className="w-full max-w-md items-center space-y-4">
-        <Text className="text-[16px] text-outline mb-4">
+      {/* Footer */}
+      <View className="w-full max-w-md items-center gap-4">
+        <Text className="text-[14px] text-outline">
           Already have an account? <Text className="text-primary font-bold">Log In</Text>
         </Text>
         <View className="flex-row gap-6">
@@ -149,4 +164,10 @@ export default function LoginScreen() {
       </View>
     </View>
   );
+}
+
+// Inline helper since we need MaterialIcons
+function MaterialIconsWrapper({ name, size, color }: { name: string; size: number; color: string }) {
+  const { MaterialIcons } = require('@expo/vector-icons');
+  return <MaterialIcons name={name} size={size} color={color} />;
 }

@@ -39,6 +39,19 @@ export const GamificationService = {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
   },
 
+  async fetchWithTimeout(url: string, options: RequestInit, timeoutMs = 5000): Promise<Response> {
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, { ...options, signal: controller.signal as any });
+      clearTimeout(id);
+      return response;
+    } catch (error) {
+      clearTimeout(id);
+      throw error;
+    }
+  },
+
   async getSummary(): Promise<{ profile: GamificationProfile | null, challenge: DailyChallenge | null }> {
     const token = await this.getAuthToken();
     if (!token) return { profile: null, challenge: null };
@@ -46,7 +59,7 @@ export const GamificationService = {
     const backendUrl = process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL || 'http://localhost:3000';
     
     try {
-      const response = await fetch(`${backendUrl}/api/gamification/summary`, {
+      const response = await this.fetchWithTimeout(`${backendUrl}/api/gamification/summary`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -57,7 +70,7 @@ export const GamificationService = {
       if (!response.ok) return { profile: null, challenge: null };
       return await response.json();
     } catch (e) {
-      console.error('GamificationService.getSummary error:', e);
+      console.warn('GamificationService.getSummary connection warning:', e);
       return { profile: null, challenge: null };
     }
   },
@@ -69,7 +82,7 @@ export const GamificationService = {
     const backendUrl = process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL || 'http://localhost:3000';
     
     try {
-      const response = await fetch(`${backendUrl}/api/gamification/daily-challenge`, {
+      const response = await this.fetchWithTimeout(`${backendUrl}/api/gamification/daily-challenge`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -80,7 +93,7 @@ export const GamificationService = {
       if (!response.ok) return { challenge: null };
       return await response.json();
     } catch (e) {
-      console.error('GamificationService.getDailyChallenge error:', e);
+      console.warn('GamificationService.getDailyChallenge connection warning:', e);
       return { challenge: null };
     }
   },
@@ -91,7 +104,7 @@ export const GamificationService = {
 
     const backendUrl = process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL || 'http://localhost:3000';
     
-    const response = await fetch(`${backendUrl}/api/gamification/complete-conversation`, {
+    const response = await this.fetchWithTimeout(`${backendUrl}/api/gamification/complete-conversation`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

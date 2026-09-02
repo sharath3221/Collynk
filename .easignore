@@ -1,4 +1,28 @@
+# Dependencies
 node_modules/
+
+# Native folders (managed workflow creates these in cloud)
+ios/
+android/
+
+# Backend & Database
+campus-backend/
+database_scripts/
+supabase/
+
+# Builds & Binaries
+dist/
+web-build/
+*.apk
+*.aab
+*.tar.gz
+
+# Git & IDE
 .git/
-/ios
-/android
+.idea/
+.vscode/
+
+# Local cache
+.expo/
+npm-debug.*
+yarn-debug.*

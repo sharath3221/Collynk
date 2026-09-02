@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Collynk",
-    "slug": "collynk",
+    "slug": "temp-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
@@ -15,7 +15,7 @@
       "bundleIdentifier": "com.campusconnect.app"
     },
     "android": {
-      "package": "com.campusconnect.app",
+      "package": "com.collynk.app",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/logo.png"

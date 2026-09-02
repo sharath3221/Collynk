@@ -13,7 +13,7 @@ export const CallService = {
   async fetchCallToken(matchId: string, userId: string): Promise<CallTokenResponse> {
     const candidateUrls = [
       process.env.EXPO_PUBLIC_LIVEKIT_BACKEND_URL,
-      'http://10.176.94.86:3000',
+      'https://campusconnect-production-059f.up.railway.app',
       'http://localhost:3000',
       'http://127.0.0.1:3000',
     ].filter(Boolean) as string[];

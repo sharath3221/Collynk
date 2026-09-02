@@ -9,6 +9,7 @@ import { useProfileStore } from '../store/useProfileStore';
 import { registerGlobals } from '@livekit/react-native';
 import { LogBox } from 'react-native';
 import { Brand, Colors } from '../constants/design-tokens';
+import { supabase } from '../lib/supabase';
 
 registerGlobals();
 LogBox.ignoreLogs([
@@ -32,7 +33,17 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (session?.user.id) {
-      fetchProfile(session.user.id).then(() => setIsReady(true));
+      fetchProfile(session.user.id).then((prof) => {
+        if (!prof) {
+          supabase.auth.getUser().then(({ error }) => {
+            if (error) {
+              supabase.auth.signOut();
+              clearProfile();
+            }
+          });
+        }
+        setIsReady(true);
+      });
     } else if (!authLoading) {
       clearProfile();
       setIsReady(true);

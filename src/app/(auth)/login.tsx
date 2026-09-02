@@ -21,6 +21,7 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleLogin = async () => {
@@ -37,6 +38,21 @@ export default function LoginScreen() {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setErrorMsg(null);
+    try {
+      setGoogleLoading(true);
+      await AuthService.signInWithGoogle();
+      // On success, Root Layout AuthGuard will automatically redirect
+    } catch (error) {
+      if (error instanceof Error) {
+        setErrorMsg(error.message);
+      }
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -130,11 +146,20 @@ export default function LoginScreen() {
 
             <Pressable 
               className="w-full h-14 bg-surface-container-low border border-outline-variant/20 items-center justify-center flex-row gap-3 rounded-2xl active:opacity-80"
+              onPress={handleGoogleLogin}
+              disabled={loading || googleLoading}
+              style={googleLoading ? { opacity: 0.6 } : {}}
               accessibilityRole="button"
               accessibilityLabel="Continue with Google"
             >
-              <GoogleIcon />
-              <Text className="text-on-surface font-bold text-[15px]">Continue with Google</Text>
+              {googleLoading ? (
+                <ActivityIndicator color={Colors.primary} />
+              ) : (
+                <>
+                  <GoogleIcon />
+                  <Text className="text-on-surface font-bold text-[15px]">Continue with Google</Text>
+                </>
+              )}
             </Pressable>
           </View>
         </View>

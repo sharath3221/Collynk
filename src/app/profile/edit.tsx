@@ -9,7 +9,7 @@ import { useProfileStore } from '../../store/useProfileStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { ProfileService } from '../../services/profile.service';
 
-const COMMUNICATION_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+const COMMUNICATION_LEVELS = ['Beginner', 'Intermediate', 'Advanced'] as const;
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -19,9 +19,11 @@ export default function EditProfileScreen() {
 
   const [formData, setFormData] = useState({
     name: profile?.name || '',
+    college_name: profile?.college_name || '',
+    usn: profile?.usn || '',
     department: profile?.department || '',
     year: profile?.year?.toString() || '1',
-    communication_level: profile?.communication_level || 'Intermediate',
+    communication_level: (profile?.communication_level as 'Beginner' | 'Intermediate' | 'Advanced') || 'Intermediate',
   });
 
   const [interestsInput, setInterestsInput] = useState(profile?.interests?.join(', ') || '');
@@ -70,18 +72,20 @@ export default function EditProfileScreen() {
         .map(s => s.trim())
         .filter(s => s.length > 0);
 
-      const updates = {
-        name: formData.name,
-        department: formData.department,
+      const updates: any = {
+        name: formData.name.trim(),
+        college_name: formData.college_name.trim(),
+        usn: formData.usn.trim(),
+        department: formData.department.trim(),
         year: parseInt(formData.year) || 1,
-        communication_level: formData.communication_level as 'Beginner' | 'Intermediate' | 'Advanced',
+        communication_level: formData.communication_level,
         interests: interestsArray,
         skills: skillsArray,
       };
 
       const updatedProfile = await ProfileService.updateProfile(session.user.id, updates);
       
-      // Update local store (make sure to preserve the avatar_url we just got or already had)
+      // Update local store
       setProfile({ ...updatedProfile, avatar_url: newAvatarUrl });
       
       Alert.alert('Success', 'Profile updated successfully!', [
@@ -112,20 +116,19 @@ export default function EditProfileScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingVertical: 24 }}>
-        
-        {/* Avatar Editor */}
-        <View className="items-center mb-8">
+      <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingVertical: 20 }}>
+        {/* Avatar Pick */}
+        <View className="items-center mb-6">
           <TouchableOpacity onPress={handlePickAvatar} className="relative">
-            {avatarUri ? (
-              <Image source={{ uri: avatarUri }} className="w-28 h-28 rounded-full border-4 border-surface-variant bg-surface-variant" />
-            ) : (
-              <View className="w-28 h-28 rounded-full border-4 border-surface-variant bg-surface-variant items-center justify-center">
+            <View className="w-24 h-24 rounded-full bg-surface-container items-center justify-center overflow-hidden border-2 border-primary">
+              {avatarUri ? (
+                <Image source={{ uri: avatarUri }} className="w-full h-full" />
+              ) : (
                 <MaterialIcons name="person" size={48} color="#767586" />
-              </View>
-            )}
-            <View className="absolute bottom-0 right-0 bg-primary w-8 h-8 rounded-full items-center justify-center border-2 border-white">
-              <MaterialIcons name="camera-alt" size={16} color="#fff" />
+              )}
+            </View>
+            <View className="absolute bottom-0 right-0 bg-primary p-2 rounded-full border-2 border-surface">
+              <MaterialIcons name="photo-camera" size={16} color="#ffffff" />
             </View>
           </TouchableOpacity>
         </View>
@@ -137,6 +140,29 @@ export default function EditProfileScreen() {
               className="w-full h-14 pl-4 pr-4 rounded-xl bg-surface-container border border-surface-variant text-[16px] text-on-surface"
               value={formData.name}
               onChangeText={(text) => setFormData({ ...formData, name: text })}
+              placeholderTextColor="#767586"
+            />
+          </View>
+
+          <View>
+            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">College / University Name</Text>
+            <TextInput 
+              className="w-full h-14 pl-4 pr-4 rounded-xl bg-surface-container border border-surface-variant text-[16px] text-on-surface"
+              value={formData.college_name}
+              onChangeText={(text) => setFormData({ ...formData, college_name: text })}
+              placeholder="e.g. RV College of Engineering"
+              placeholderTextColor="#767586"
+            />
+          </View>
+
+          <View>
+            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">USN / Student ID</Text>
+            <TextInput 
+              className="w-full h-14 pl-4 pr-4 rounded-xl bg-surface-container border border-surface-variant text-[16px] text-on-surface"
+              value={formData.usn}
+              autoCapitalize="characters"
+              onChangeText={(text) => setFormData({ ...formData, usn: text.toUpperCase() })}
+              placeholder="e.g. 1RV21CS001"
               placeholderTextColor="#767586"
             />
           </View>
@@ -178,29 +204,26 @@ export default function EditProfileScreen() {
           </View>
 
           <View>
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Interests (Comma separated)</Text>
+            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Interests (comma-separated)</Text>
             <TextInput 
-              className="w-full min-h-[100px] p-4 rounded-xl bg-surface-container border border-surface-variant text-[16px] text-on-surface"
-              multiline
-              textAlignVertical="top"
+              className="w-full h-14 pl-4 pr-4 rounded-xl bg-surface-container border border-surface-variant text-[16px] text-on-surface"
               value={interestsInput}
               onChangeText={setInterestsInput}
+              placeholder="e.g. AI, Music, Web3"
               placeholderTextColor="#767586"
             />
           </View>
 
           <View>
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Skills (Comma separated)</Text>
+            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Skills (comma-separated)</Text>
             <TextInput 
-              className="w-full min-h-[100px] p-4 rounded-xl bg-surface-container border border-surface-variant text-[16px] text-on-surface"
-              multiline
-              textAlignVertical="top"
+              className="w-full h-14 pl-4 pr-4 rounded-xl bg-surface-container border border-surface-variant text-[16px] text-on-surface"
               value={skillsInput}
               onChangeText={setSkillsInput}
+              placeholder="e.g. React Native, Node.js, Figma"
               placeholderTextColor="#767586"
             />
           </View>
-          
         </View>
       </ScrollView>
     </View>

@@ -89,7 +89,7 @@ export default function ProfileScreen() {
         </Text>
         <Button
           title="Setup Profile"
-          onPress={() => router.push('/auth/profile-setup')}
+          onPress={() => router.push('/create-profile' as any)}
           icon="person-add"
         />
       </View>
@@ -235,11 +235,11 @@ export default function ProfileScreen() {
               <View className="gap-3.5">
                 <View className="flex-row items-center gap-3">
                   <MaterialIcons name="school" size={20} color={Colors.primary} />
-                  <Text className="text-[15px] font-semibold text-on-surface">{profile?.college_name ? profile.college_name.replace('.com', '') : 'University'}</Text>
+                  <Text className="text-[15px] font-semibold text-on-surface">{profile?.college_name || 'University'}</Text>
                 </View>
                 <View className="flex-row items-center gap-3">
                   <MaterialIcons name="badge" size={20} color={Colors.outline} />
-                  <Text className="text-[14px] text-on-surface-variant">USN: {profile?.college_email ? profile.college_email.split('@')[0].toUpperCase() : 'N/A'}</Text>
+                  <Text className="text-[14px] text-on-surface-variant">USN: {profile?.usn || (profile?.college_email ? profile.college_email.split('@')[0].toUpperCase() : 'N/A')}</Text>
                 </View>
                 <View className="flex-row items-center gap-3">
                   <MaterialIcons name="email" size={20} color={Colors.outline} />

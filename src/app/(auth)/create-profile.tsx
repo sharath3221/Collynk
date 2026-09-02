@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, ScrollView, Pressable, ActivityIndicator, Alert, SafeAreaView } from 'react-native';
+import { View, Text, TextInput, ScrollView, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { z } from 'zod';
 import { ProfileSchema, ProfileFormData } from '../../core/validation/profile';
 import { ProfileService } from '../../services/profile.service';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useProfileStore } from '../../store/useProfileStore';
-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors } from '../../constants/design-tokens';
 
-// Removed manual COLLEGES array because we auto-extract from email
-
-const COMMUNICATION_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+const COMMUNICATION_LEVELS = ['Beginner', 'Intermediate', 'Advanced'] as const;
 
 export default function CreateProfileScreen() {
   const router = useRouter();
@@ -21,6 +19,8 @@ export default function CreateProfileScreen() {
 
   const [formData, setFormData] = useState<Partial<ProfileFormData>>({
     name: '',
+    college_name: '',
+    usn: '',
     department: '',
     year: 1,
     preferred_language: 'English',
@@ -36,16 +36,14 @@ export default function CreateProfileScreen() {
 
   const handleSubmit = async () => {
     setErrors({});
-    if (!session?.user.id || !session?.user.email) return;
+    if (!session?.user?.id || !session?.user?.email) return;
 
     try {
-      // Process interests
       const interestsArray = interestsInput
         .split(',')
         .map(i => i.trim())
         .filter(i => i.length > 0);
       
-      // Process skills
       const skillsArray = skillsInput
         .split(',')
         .map(s => s.trim())
@@ -57,15 +55,11 @@ export default function CreateProfileScreen() {
         skills: skillsArray,
       };
 
-      // Validate
+      // Validate with Zod
       const validData = ProfileSchema.parse(dataToValidate);
 
-      // Auto-extract college from email domain
-      const emailParts = session.user.email.split('@');
-      const collegeName = emailParts.length === 2 ? emailParts[1] : 'Unknown College';
-
       setLoading(true);
-      const newProfile = await ProfileService.createProfile(session.user.id, session.user.email, collegeName, validData);
+      const newProfile = await ProfileService.createProfile(session.user.id, session.user.email, validData);
       
       setProfile(newProfile);
       router.replace('/(tabs)/home');
@@ -88,36 +82,63 @@ export default function CreateProfileScreen() {
   };
 
   return (
-    <View className="flex-1 bg-surface" style={{ paddingTop: insets.top }}>
-      <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingVertical: 40 }}>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+      <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingVertical: 24, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
         
-        <View className="mb-8">
-          <Text className="text-[28px] font-bold text-primary mb-2">Create Profile</Text>
-          <Text className="text-[16px] text-outline">Let's get to know you before you connect with others.</Text>
+        <View className="mb-6">
+          <Text className="text-[28px] font-bold text-primary mb-1">Create Profile</Text>
+          <Text className="text-[15px] text-on-surface-variant">Let's get to know you before you connect with others on campus.</Text>
         </View>
 
-        <View className="space-y-6">
+        <View className="gap-5">
           
-          {/* Name */}
+          {/* Full Name */}
           <View>
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Full Name</Text>
+            <Text className="text-[14px] font-semibold text-on-surface mb-1.5 px-1">Full Name</Text>
             <TextInput 
-              className={`w-full h-14 pl-4 pr-4 rounded-xl bg-white border ${errors.name ? 'border-error' : 'border-surface-variant'} text-[16px]`}
-              placeholder="Alex Rivera"
-              placeholderTextColor="#767586"
+              className={`w-full h-14 px-4 rounded-2xl bg-surface-container-low border ${errors.name ? 'border-error' : 'border-outline-variant/20'} text-[16px] text-on-surface`}
+              placeholder="e.g. Alex Rivera"
+              placeholderTextColor={Colors.outline}
               value={formData.name}
               onChangeText={(text) => setFormData({ ...formData, name: text })}
             />
             {errors.name && <Text className="text-[12px] text-error mt-1 px-1">{errors.name}</Text>}
           </View>
 
+          {/* College Name */}
+          <View>
+            <Text className="text-[14px] font-semibold text-on-surface mb-1.5 px-1">College / University Name</Text>
+            <TextInput 
+              className={`w-full h-14 px-4 rounded-2xl bg-surface-container-low border ${errors.college_name ? 'border-error' : 'border-outline-variant/20'} text-[16px] text-on-surface`}
+              placeholder="e.g. RV College of Engineering"
+              placeholderTextColor={Colors.outline}
+              value={formData.college_name}
+              onChangeText={(text) => setFormData({ ...formData, college_name: text })}
+            />
+            {errors.college_name && <Text className="text-[12px] text-error mt-1 px-1">{errors.college_name}</Text>}
+          </View>
+
+          {/* USN / Student ID */}
+          <View>
+            <Text className="text-[14px] font-semibold text-on-surface mb-1.5 px-1">USN / Student ID</Text>
+            <TextInput 
+              className={`w-full h-14 px-4 rounded-2xl bg-surface-container-low border ${errors.usn ? 'border-error' : 'border-outline-variant/20'} text-[16px] text-on-surface`}
+              placeholder="e.g. 1RV21CS001"
+              placeholderTextColor={Colors.outline}
+              autoCapitalize="characters"
+              value={formData.usn}
+              onChangeText={(text) => setFormData({ ...formData, usn: text.toUpperCase() })}
+            />
+            {errors.usn && <Text className="text-[12px] text-error mt-1 px-1">{errors.usn}</Text>}
+          </View>
+
           {/* Department */}
           <View>
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Major / Department</Text>
+            <Text className="text-[14px] font-semibold text-on-surface mb-1.5 px-1">Major / Department</Text>
             <TextInput 
-              className={`w-full h-14 pl-4 pr-4 rounded-xl bg-white border ${errors.department ? 'border-error' : 'border-surface-variant'} text-[16px]`}
-              placeholder="Computer Science"
-              placeholderTextColor="#767586"
+              className={`w-full h-14 px-4 rounded-2xl bg-surface-container-low border ${errors.department ? 'border-error' : 'border-outline-variant/20'} text-[16px] text-on-surface`}
+              placeholder="e.g. Computer Science"
+              placeholderTextColor={Colors.outline}
               value={formData.department}
               onChangeText={(text) => setFormData({ ...formData, department: text })}
             />
@@ -126,11 +147,11 @@ export default function CreateProfileScreen() {
 
           {/* Year */}
           <View>
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Year of Study</Text>
+            <Text className="text-[14px] font-semibold text-on-surface mb-1.5 px-1">Year of Study</Text>
             <TextInput 
-              className={`w-full h-14 pl-4 pr-4 rounded-xl bg-white border ${errors.year ? 'border-error' : 'border-surface-variant'} text-[16px]`}
+              className={`w-full h-14 px-4 rounded-2xl bg-surface-container-low border ${errors.year ? 'border-error' : 'border-outline-variant/20'} text-[16px] text-on-surface`}
               placeholder="1, 2, 3, 4..."
-              placeholderTextColor="#767586"
+              placeholderTextColor={Colors.outline}
               keyboardType="number-pad"
               value={formData.year?.toString() || ''}
               onChangeText={(text) => setFormData({ ...formData, year: parseInt(text) || 1 })}
@@ -140,28 +161,35 @@ export default function CreateProfileScreen() {
 
           {/* Communication Level */}
           <View>
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Communication Level</Text>
+            <Text className="text-[14px] font-semibold text-on-surface mb-1.5 px-1">Communication Level</Text>
             <View className="flex-row gap-2">
               {COMMUNICATION_LEVELS.map((level) => (
                 <Pressable 
                   key={level}
-                  onPress={() => setFormData({ ...formData, communication_level: level as any })}
-                  className={`flex-1 items-center justify-center py-3 rounded-xl border ${formData.communication_level === level ? 'bg-secondary border-secondary' : 'bg-white border-surface-variant'}`}
+                  onPress={() => setFormData({ ...formData, communication_level: level })}
+                  className={`flex-1 items-center justify-center py-3.5 rounded-2xl border ${
+                    formData.communication_level === level 
+                      ? 'bg-primary border-primary' 
+                      : 'bg-surface-container-low border-outline-variant/20'
+                  }`}
                 >
-                  <Text className={`text-[12px] ${formData.communication_level === level ? 'text-white font-bold' : 'text-on-surface'}`}>{level}</Text>
+                  <Text className={`text-[13px] font-bold ${
+                    formData.communication_level === level ? 'text-white' : 'text-on-surface'
+                  }`}>
+                    {level}
+                  </Text>
                 </Pressable>
               ))}
             </View>
-            {errors.communication_level && <Text className="text-[12px] text-error mt-1 px-1">{errors.communication_level}</Text>}
           </View>
 
           {/* Interests */}
           <View>
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Interests (Comma separated)</Text>
+            <Text className="text-[14px] font-semibold text-on-surface mb-1.5 px-1">Interests (Comma separated, 1-5)</Text>
             <TextInput 
-              className={`w-full h-14 pl-4 pr-4 rounded-xl bg-white border ${errors.interests ? 'border-error' : 'border-surface-variant'} text-[16px]`}
-              placeholder="AI, Web3, Music, Hiking..."
-              placeholderTextColor="#767586"
+              className={`w-full h-14 px-4 rounded-2xl bg-surface-container-low border ${errors.interests ? 'border-error' : 'border-outline-variant/20'} text-[16px] text-on-surface`}
+              placeholder="AI, Web3, Music, Photography..."
+              placeholderTextColor={Colors.outline}
               value={interestsInput}
               onChangeText={setInterestsInput}
             />
@@ -170,10 +198,11 @@ export default function CreateProfileScreen() {
 
           {/* Skills */}
           <View>
-            <Text className="text-[14px] font-semibold text-outline mb-2 px-1">Skills (Comma separated)</Text>
+            <Text className="text-[14px] font-semibold text-on-surface mb-1.5 px-1">Skills (Optional, comma separated)</Text>
             <TextInput
-              className={`w-full h-14 pl-4 pr-4 rounded-xl bg-white border border-surface-variant text-[16px]`}
-              placeholder="e.g. React Native, Node.js, Figma"
+              className="w-full h-14 px-4 rounded-2xl bg-surface-container-low border border-outline-variant/20 text-[16px] text-on-surface"
+              placeholder="e.g. React Native, Python, Figma"
+              placeholderTextColor={Colors.outline}
               value={skillsInput}
               onChangeText={setSkillsInput}
             />
@@ -181,7 +210,7 @@ export default function CreateProfileScreen() {
 
           {/* Submit Button */}
           <Pressable 
-            className="w-full h-14 bg-primary items-center justify-center rounded-xl disabled:opacity-50 mt-6"
+            className="w-full h-14 bg-primary items-center justify-center rounded-2xl active:opacity-80 mt-4 shadow-md"
             onPress={handleSubmit}
             disabled={loading}
           >

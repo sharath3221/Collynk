@@ -19,26 +19,55 @@ export const ProfileService = {
       }
       throw new Error(error.message);
     }
+
+    // Fallback to user metadata if DB usn column is not populated
+    if (data && !data.usn) {
+      try {
+        const { data: userData } = await supabase.auth.getUser();
+        if (userData?.user?.user_metadata?.usn) {
+          data.usn = userData.user.user_metadata.usn;
+        }
+      } catch (_) {}
+    }
     
     return data;
   },
 
   /**
    * Creates a new profile for the authenticated user.
+   * Directly uses explicitly provided college_name and usn.
    */
-  async createProfile(userId: string, email: string, collegeName: string, profileData: ProfileFormData): Promise<Profile> {
-    const { data, error } = await supabase
+  async createProfile(userId: string, email: string, profileData: ProfileFormData): Promise<Profile> {
+    const payload: any = {
+      id: userId,
+      college_email: email,
+      ...profileData,
+    };
+
+    let { data, error } = await supabase
       .from('profiles')
-      .insert([
-        {
-          id: userId,
-          college_email: email,
-          college_name: collegeName,
-          ...profileData,
-        }
-      ])
+      .insert([payload])
       .select()
       .single();
+
+    // Resilient fallback if usn column is not yet migrated in Supabase DB
+    if (error && (error.code === 'PGRST204' || error.message.includes('usn') || (error as any).code === '42703')) {
+      try {
+        await supabase.auth.updateUser({ data: { usn: profileData.usn } });
+      } catch (_) {}
+
+      const { usn, ...safePayload } = payload;
+      const retry = await supabase
+        .from('profiles')
+        .insert([safePayload])
+        .select()
+        .single();
+
+      if (retry.error) {
+        throw new Error(retry.error.message);
+      }
+      return { ...retry.data, usn: profileData.usn };
+    }
 
     if (error) {
       throw new Error(error.message);
@@ -53,7 +82,6 @@ export const ProfileService = {
   async uploadAvatar(imageUri: string, userId: string): Promise<string> {
     const fileName = `${userId}-${Date.now()}.jpg`;
     
-    // Fetch the local file as an array buffer
     const response = await fetch(imageUri);
     const arrayBuffer = await response.arrayBuffer();
 
@@ -73,7 +101,6 @@ export const ProfileService = {
       .from('avatars')
       .getPublicUrl(fileName);
       
-    // Update the profile with the new avatar URL
     await this.updateProfile(userId, { avatar_url: publicUrlData.publicUrl } as any);
       
     return publicUrlData.publicUrl;

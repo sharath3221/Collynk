@@ -81,7 +81,7 @@ class GamificationService {
         throw insertError;
       }
 
-      const { data: profile } = await this.ensureProfile(userId);
+      const profile = await this.ensureProfile(userId);
       await supabaseAdmin
         .from('user_gamification')
         .update({ total_xp: profile.total_xp + amount })
@@ -185,11 +185,17 @@ class GamificationService {
       .select('*')
       .in('id', matchIds);
 
-    const otherUserIds = matches.map(m => m.user1_id === userId ? m.user2_id : m.user1_id);
+    const safeMatches = matches || [];
+    const otherUserIds = safeMatches.map(m => m.user1_id === userId ? m.user2_id : m.user1_id);
 
     // 3. Fetch profiles of other users and self
     const { data: myProfile } = await supabaseAdmin.from('profiles').select('*').eq('id', userId).single();
-    const { data: otherProfiles } = await supabaseAdmin.from('profiles').select('*').in('id', otherUserIds);
+    
+    let otherProfiles = [];
+    if (otherUserIds.length > 0) {
+      const { data } = await supabaseAdmin.from('profiles').select('*').in('id', otherUserIds);
+      otherProfiles = data || [];
+    }
 
     let validCount = 0;
 

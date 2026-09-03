@@ -2,6 +2,8 @@
 
 > **Read this before writing ANY code.** This is the single source of truth for the project's structure, tech stack, conventions, and deployment pipeline.
 
+> **CRITICAL AI RULE**: If you make any architectural, structural, database, or API changes during a conversation, you MUST automatically update this `AGENTS.md` file at the end of your task so it remains the single source of truth.
+
 Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any Expo code.
 
 ---

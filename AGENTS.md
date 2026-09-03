@@ -1,3 +1,331 @@
-# Expo HAS CHANGED
+# Collynk (CampusConnect) — Project Architecture
 
-Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
+> **Read this before writing ANY code.** This is the single source of truth for the project's structure, tech stack, conventions, and deployment pipeline.
+
+Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any Expo code.
+
+---
+
+## 1. What Is Collynk?
+
+Collynk is a **campus social networking app** that lets college students:
+- **Anonymous voice/video calls** — random matchmaking with students, powered by LiveKit.
+- **Gamification** — XP, daily challenges, streaks, badges.
+- **Campus feed** — stories, events, clubs.
+- **Projects** — create/join/discover student projects with AI-powered recommendations.
+- **Payments** — event ticket checkout via Razorpay.
+
+App name in stores: **Collynk** (internal repo name: `campusconnect`).
+Brand tagline: *"Talk. Connect. Grow."*
+
+---
+
+## 2. Tech Stack
+
+| Layer | Technology | Notes |
+|---|---|---|
+| **Mobile App** | Expo SDK 57 + React Native 0.86 | Expo Router (file-based routing from `src/app/`) |
+| **Styling** | NativeWind v4 + Tailwind CSS 3 | Design tokens in `src/constants/design-tokens.ts` |
+| **State** | Zustand v5 | Stores in `src/store/` |
+| **Auth** | Supabase Auth | Google OAuth + email. Listener in `useAuthStore` |
+| **Database** | Supabase (Postgres) | RLS enabled. Schemas in `database_scripts/` |
+| **Realtime** | Supabase Realtime | Used for matchmaking notifications |
+| **Storage** | Supabase Storage | Avatars, event images |
+| **Voice/Video** | LiveKit Cloud | `@livekit/react-native` with native dev build |
+| **Backend API** | Express.js (Node 22) | `campus-backend/` — deployed on Railway |
+| **AI** | Google Gemini 2.0 Flash | Project/teammate recommendations |
+| **Payments** | Razorpay | Test mode. `react-native-razorpay` |
+| **Build** | EAS Build | `eas.json` config. APK at `collynk-preview.apk` |
+
+---
+
+## 3. Repository Structure
+
+```
+campusconnect/
+├── src/                          # ← MOBILE APP SOURCE
+│   ├── app/                      # Expo Router file-based routes
+│   │   ├── _layout.tsx           # Root layout: AuthGuard, theme, splash
+│   │   ├── index.tsx             # Entry redirect
+│   │   ├── (auth)/               # Auth screens (login, signup, create-profile)
+│   │   ├── (tabs)/               # Bottom tab navigator
+│   │   │   ├── _layout.tsx       # Tab bar config
+│   │   │   ├── home.tsx          # Home feed (stories, quick actions, events)
+│   │   │   ├── campus.tsx        # Campus tab (events, clubs)
+│   │   │   ├── messages.tsx      # Conversations list
+│   │   │   ├── profile.tsx       # User profile + gamification stats
+│   │   │   ├── gamification.tsx  # XP, streak, daily challenge, badges
+│   │   │   └── projects/         # Projects tab (list, create)
+│   │   ├── call/                 # Call screens
+│   │   │   ├── audio.tsx         # Voice call (LiveKit room)
+│   │   │   ├── video.tsx         # Video call (LiveKit room)
+│   │   │   └── feedback.tsx      # Post-call feedback form
+│   │   ├── match/                # Matchmaking flow
+│   │   │   ├── searching.tsx     # Searching animation
+│   │   │   └── found.tsx         # Match found screen
+│   │   ├── chat/[groupId].tsx    # Group chat (event/club)
+│   │   ├── campus/               # Campus sub-screens
+│   │   │   ├── checkout.tsx      # Razorpay payment
+│   │   │   ├── create-club.tsx   # Club creation
+│   │   │   ├── create-event.tsx  # Event creation
+│   │   │   ├── event-admin/      # Event management
+│   │   │   └── team/             # Team registration
+│   │   ├── project/[id]/         # Project detail
+│   │   ├── profile/edit.tsx      # Edit profile
+│   │   ├── user/[id].tsx         # View other user's profile
+│   │   ├── explore.tsx           # Explore/discover students
+│   │   ├── notifications.tsx     # Notification center
+│   │   ├── settings.tsx          # App settings
+│   │   ├── story-viewer.tsx      # Full-screen story viewer
+│   │   └── gamification.tsx      # Standalone gamification page
+│   │
+│   ├── components/               # Shared components
+│   │   ├── ui/                   # Design system components
+│   │   │   ├── Avatar.tsx        # User avatar with status ring
+│   │   │   ├── Badge.tsx         # Achievement badge
+│   │   │   ├── Button.tsx        # Primary button
+│   │   │   ├── Card.tsx          # Card container
+│   │   │   ├── Chip.tsx          # Tag/chip
+│   │   │   ├── EmptyState.tsx    # Empty state placeholder
+│   │   │   ├── ErrorState.tsx    # Error state
+│   │   │   ├── ProgressBar.tsx   # XP progress bar
+│   │   │   ├── ScreenHeader.tsx  # Screen header
+│   │   │   ├── SectionHeader.tsx # Section title
+│   │   │   ├── SkeletonLoader.tsx# Loading skeletons
+│   │   │   └── Toast.tsx         # Toast notifications
+│   │   └── animated-icon.tsx     # Animated tab icons
+│   │
+│   ├── services/                 # API & business logic layer
+│   │   ├── auth.service.ts       # Google OAuth, Supabase auth helpers
+│   │   ├── call.service.ts       # LiveKit token fetch, icebreakers
+│   │   ├── campus.service.ts     # Events, clubs, teams, stories CRUD
+│   │   ├── feed.service.ts       # Home feed data aggregation
+│   │   ├── gamification.service.ts # XP, streaks, challenges (calls backend API)
+│   │   ├── match.service.ts      # Matchmaking queue, realtime subscription
+│   │   ├── notification.service.ts # Push notification helpers
+│   │   ├── profile.service.ts    # Profile CRUD, avatar upload
+│   │   └── story.service.ts      # Campus stories CRUD
+│   │
+│   ├── store/                    # Zustand state stores
+│   │   ├── useAuthStore.ts       # Session, auth listener, deep link handler
+│   │   ├── useMatchStore.ts      # Match status, search, realtime channel
+│   │   └── useProfileStore.ts    # Current user profile cache
+│   │
+│   ├── lib/
+│   │   └── supabase.ts           # Supabase client init (AsyncStorage, anon key)
+│   │
+│   ├── constants/
+│   │   ├── design-tokens.ts      # Colors, spacing, typography, shadows, brand
+│   │   └── theme.ts              # React Navigation theme
+│   │
+│   ├── types/
+│   │   └── project.ts            # Project TypeScript interfaces
+│   │
+│   ├── hooks/                    # Custom hooks (color scheme)
+│   ├── providers/
+│   │   └── auth-provider.tsx     # Auth context provider
+│   ├── core/validation/          # Zod validation schemas
+│   └── global.css                # Tailwind base styles
+│
+├── campus-backend/               # ← EXPRESS.JS BACKEND (deployed on Railway)
+│   ├── index.js                  # Entry: Express app, CORS, routes, LiveKit token
+│   ├── Dockerfile                # Node 22-alpine container
+│   ├── Procfile                  # Railway start command
+│   ├── package.json              # Backend dependencies
+│   └── src/
+│       ├── middleware/
+│       │   └── auth.middleware.js # JWT verification via Supabase Admin, exports supabaseAdmin
+│       ├── routes/
+│       │   ├── gamification.routes.js # /api/gamification/*
+│       │   ├── payment.routes.js      # /api/payments/*
+│       │   └── projects.routes.js     # /api/projects/* (Gemini AI recommendations)
+│       ├── controllers/
+│       │   └── gamification.controller.js # Request handlers
+│       └── services/
+│           └── gamification.service.js    # Core gamification logic (XP, streaks, challenges, badges)
+│
+├── database_scripts/             # ← SQL MIGRATION SCRIPTS (run in Supabase SQL Editor)
+│   ├── database_schema.sql       # Core tables: profiles, matches, calls, feedback, reports
+│   ├── campus_events_schema.sql  # Events, clubs, registrations
+│   ├── campus_feed_schema.sql    # Stories, feed items
+│   ├── event_chat_schema.sql     # Group chat messages
+│   ├── phase4_gamification.sql   # user_gamification, xp_transactions, badges, user_badges
+│   ├── phase4_daily_challenges.sql # daily_challenges, user_daily_challenges
+│   ├── phase5_projects_schema.sql  # Projects, applications, team members
+│   ├── matchmaking_rpc.sql       # RPC for atomic matchmaking
+│   ├── notifications_schema.sql  # Notifications table
+│   ├── razorpay_schema.sql       # Payment records
+│   └── ...                       # Various migration/fix scripts
+│
+├── app.json                      # Expo config (name: Collynk, scheme: collynk)
+├── eas.json                      # EAS Build profiles
+├── tailwind.config.js            # Tailwind theme (custom colors matching design tokens)
+├── .env                          # All secrets (Supabase, LiveKit, Razorpay, Gemini)
+└── design.md                     # UI/UX design reference
+```
+
+---
+
+## 4. Database Schema (Supabase Postgres)
+
+### Core Tables
+| Table | Purpose |
+|---|---|
+| `profiles` | User profiles (name, college, department, year, interests, skills, language, avatar) |
+| `match_queue` | Active matchmaking queue entries |
+| `matches` | Completed match records (user1_id, user2_id) |
+| `calls` | Call records (match_id, duration, status) |
+| `conversation_prompts` | Icebreaker prompts for calls |
+| `feedback` | Post-call ratings and feedback |
+| `reports` | User reports for moderation |
+| `blocked_users` | Block list |
+
+### Gamification Tables
+| Table | Purpose |
+|---|---|
+| `user_gamification` | Per-user XP total, streak, longest_streak, last_activity_date |
+| `xp_transactions` | Immutable XP ledger (amount, action_type, reference_id). Unique constraint on (user_id, reference_id) for idempotency |
+| `badges` | Badge definitions (requirement_type, requirement_value) |
+| `user_badges` | Earned badges per user |
+| `daily_challenges` | Challenge pool (title, challenge_type, target_value, xp_reward, rotation_order) |
+| `user_daily_challenges` | Per-user daily challenge progress |
+
+### Campus Tables
+| Table | Purpose |
+|---|---|
+| `events` | Campus events (title, date, venue, price, capacity) |
+| `clubs` | Student clubs |
+| `event_registrations` | Event signups with payment status |
+| `team_registrations` | Team event registrations |
+| `group_messages` | Event/club group chat messages |
+| `campus_stories` | Short-lived campus stories |
+| `notifications` | In-app notifications |
+
+### Projects Tables
+| Table | Purpose |
+|---|---|
+| `projects` | Student projects (title, description, skills_needed, status) |
+| `project_applications` | Join requests |
+| `project_members` | Team members |
+
+**All tables have RLS enabled.** Users can only read/write their own data.
+
+---
+
+## 5. Key Data Flows
+
+### Matchmaking Flow
+```
+home.tsx → match/searching.tsx → (Supabase RPC: find_match) → match/found.tsx → call/audio.tsx
+                                                                                  ↓
+                                                                 LiveKit Room (5 min timer)
+                                                                                  ↓
+                                                                 call/feedback.tsx
+                                                                                  ↓
+                                                          Backend: POST /api/gamification/complete-conversation
+                                                                                  ↓
+                                                          Awards XP → Updates streak → Evaluates daily challenge → Checks badges
+```
+
+### Gamification Flow
+```
+Profile page loads → GET /api/gamification/summary (via GamificationService.getSummary())
+                     ↓
+                     Backend fetches: getProfile(userId) + getDailyChallenge(userId, tz)
+                     ↓
+                     Returns: { profile: { totalXp, currentStreak, longestStreak, conversationCount }, challenge: {...} }
+```
+
+### Auth Flow
+```
+login.tsx → Supabase Auth (Google OAuth / email) → useAuthStore listener → AuthGuard
+              ↓                                                               ↓
+         Deep link handler                                    Has profile? → (tabs)/home
+         (OAuth redirect)                                     No profile? → create-profile
+```
+
+---
+
+## 6. Backend API Endpoints (Express on Railway)
+
+**Base URL**: `https://campusconnect-production-059f.up.railway.app`
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/health` | No | Health check |
+| GET | `/` | No | Status message |
+| POST | `/get-livekit-token` | No | Generate LiveKit JWT for a room |
+| GET | `/api/gamification/summary` | JWT | Combined profile + daily challenge |
+| GET | `/api/gamification/profile` | JWT | User XP, streak, conversation count |
+| GET | `/api/gamification/daily-challenge` | JWT | Today's challenge + progress |
+| POST | `/api/gamification/complete-conversation` | JWT | Award XP after a call (body: `{ matchId }`) |
+| POST | `/api/payments/create-order` | No | Create Razorpay order (body: `{ amount, eventId, userId }`) |
+| POST | `/api/projects/recommend` | No | AI project/teammate recommendations (body: `{ userProfile, availableProjects }`) |
+
+**Auth**: JWT = Supabase access token in `Authorization: Bearer <token>` header.
+
+---
+
+## 7. Environment Variables
+
+All env vars live in the root `.env` file. The Expo app reads `EXPO_PUBLIC_*` vars; the backend reads the rest.
+
+| Variable | Used By | Purpose |
+|---|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | App | Supabase project URL |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | App | Supabase anon key (public, RLS-protected) |
+| `EXPO_PUBLIC_LIVEKIT_BACKEND_URL` | App | Backend URL for LiveKit tokens & gamification API |
+| `EXPO_PUBLIC_RAZORPAY_KEY_ID` | App | Razorpay public key |
+| `SUPABASE_URL` | Backend | Same Supabase URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Backend | Supabase admin key (bypasses RLS) — **NEVER expose to frontend** |
+| `LIVEKIT_URL` | Backend | LiveKit Cloud WebSocket URL |
+| `LIVEKIT_API_KEY` | Backend | LiveKit API key |
+| `LIVEKIT_API_SECRET` | Backend | LiveKit API secret |
+| `RAZORPAY_KEY_SECRET` | Backend | Razorpay secret key |
+| `GEMINI_API_KEY` | Backend | Google Gemini API key |
+
+---
+
+## 8. Design System
+
+**Primary color**: `#4648d4` (indigo)
+**Secondary**: `#6b38d4` (purple)
+**Accent**: `#00628d` (teal)
+
+All design constants live in [`src/constants/design-tokens.ts`](src/constants/design-tokens.ts):
+- `Colors` — hex values for programmatic use
+- `Spacing` — 8px grid system
+- `Radii` — border radius scale
+- `Shadows` — elevation system
+- `Typography` — font size/weight/line-height presets
+- `Brand` — app name, taglines
+- `XPConfig` — gamification constants (10 XP/conversation, 20 XP/challenge, 50 XP/streak, 1000 XP/level)
+- `BadgeDefinitions` — client-side badge list
+- `QuickActions` — home screen action buttons
+
+Styling uses **NativeWind** (Tailwind CSS classes in React Native). Custom colors are mapped in `tailwind.config.js`.
+
+---
+
+## 9. Deployment
+
+| Component | Platform | Trigger |
+|---|---|---|
+| Mobile App | EAS Build → APK / TestFlight | `eas build --platform android --profile preview` |
+| Backend | Railway | Auto-deploy on push to `main` (watches `campus-backend/`) |
+| Database | Supabase Cloud | Manual SQL via dashboard or `database_scripts/` |
+
+**Railway config**: Uses Dockerfile (`node:22-alpine`). Root directory set to `campus-backend/` in Railway dashboard.
+
+---
+
+## 10. Conventions & Gotchas
+
+1. **LiveKit requires a dev build** — `@livekit/react-native` has native modules, won't work in Expo Go. Always use `npx expo run:ios` or a dev client APK.
+2. **Supabase client** — Frontend uses anon key with RLS. Backend uses service role key (admin, bypasses RLS).
+3. **Gamification is server-side** — XP/streaks/challenges are computed on the Express backend, not the client. The client only displays data from `/api/gamification/summary`.
+4. **Matchmaking uses Supabase RPC** — `find_match` is a Postgres function for atomic queue pop + match creation.
+5. **File naming** — Screens use kebab-case filenames. Components use PascalCase. Services use dot-notation (`foo.service.ts`).
+6. **State management** — Zustand stores are minimal. No Redux. Each store is a single file with a clear responsibility.
+7. **No server-side rendering** — This is a pure mobile app. Web output is `static` but not the primary target.
+8. **React Compiler is enabled** — `experiments.reactCompiler: true` in app.json. Be mindful of memoization assumptions.

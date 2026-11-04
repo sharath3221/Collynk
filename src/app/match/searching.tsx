@@ -161,8 +161,8 @@ export default function SearchingScreen() {
           title="Cancel"
           onPress={handleCancel}
           variant="outline"
-          size="lg"
-          fullWidth
+          size="sm"
+          style={{ minWidth: 140, borderRadius: 9999, borderWidth: 1.5 }}
         />
       </View>
     </View>

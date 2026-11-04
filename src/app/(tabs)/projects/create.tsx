@@ -19,6 +19,8 @@ export default function CreateProjectScreen() {
   const [difficulty, setDifficulty] = useState<'Beginner' | 'Intermediate' | 'Advanced'>('Intermediate');
   const [maxMembers, setMaxMembers] = useState(5);
   const [remoteOnly, setRemoteOnly] = useState(true);
+  const [notionUrl, setNotionUrl] = useState('');
+  const [zoomUrl, setZoomUrl] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleCreate = async (status: 'Recruiting' | 'Draft' = 'Recruiting') => {
@@ -43,7 +45,9 @@ export default function CreateProjectScreen() {
           remote_only: remoteOnly,
           creator_id: user.id,
           status,
-          visibility: 'Public'
+          visibility: 'Public',
+          ...(notionUrl.trim() ? { notion_url: notionUrl.trim() } : {}),
+          ...(zoomUrl.trim() ? { zoom_meeting_url: zoomUrl.trim() } : {}),
         })
         .select()
         .single();
@@ -157,7 +161,7 @@ export default function CreateProjectScreen() {
                 </View>
               </View>
 
-              <View className={`flex-row items-center justify-between bg-surface-variant/30 p-4 rounded-lg border ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}>
+              <View className={`flex-row items-center justify-between bg-surface-variant/30 p-4 rounded-lg border mb-5 ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}>
                 <View>
                   <Text className="text-on-surface font-semibold">Remote Only</Text>
                   <Text className="text-on-surface-variant text-xs">Is this an online-only project?</Text>
@@ -167,6 +171,52 @@ export default function CreateProjectScreen() {
                   onValueChange={setRemoteOnly}
                   trackColor={{ false: '#464554', true: '#4648d4' }}
                   thumbColor={'#fff'}
+                />
+              </View>
+
+              {/* Notion Workspace URL (Optional) */}
+              <View className="mb-5">
+                <View className="flex-row items-center mb-1.5">
+                  <View 
+                    className="w-5 h-5 rounded-md items-center justify-center mr-2 border"
+                    style={{
+                      backgroundColor: isDark ? '#26262b' : '#000000',
+                      borderColor: isDark ? '#444' : '#222',
+                    }}
+                  >
+                    <Text className="text-white font-extrabold text-[10px]" style={{ fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' }}>
+                      N
+                    </Text>
+                  </View>
+                  <Text className="text-on-surface font-semibold">Notion Workspace URL</Text>
+                  <Text className="text-on-surface-variant text-xs ml-1">(Optional)</Text>
+                </View>
+                <TextInput
+                  value={notionUrl}
+                  onChangeText={setNotionUrl}
+                  placeholder="https://www.notion.so/my-workspace/..."
+                  placeholderTextColor={isDark ? '#908fa0' : '#888'}
+                  autoCapitalize="none"
+                  className={`bg-surface-variant/50 text-on-surface px-4 py-3 rounded-lg border ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}
+                />
+              </View>
+
+              {/* Zoom Meeting URL (Optional) */}
+              <View className="mb-2">
+                <View className="flex-row items-center mb-1.5">
+                  <View className="w-5 h-5 rounded-md bg-[#2D8CFF] items-center justify-center mr-2">
+                    <MaterialIcons name="videocam" size={14} color="#fff" />
+                  </View>
+                  <Text className="text-on-surface font-semibold">Default Zoom Meeting Link</Text>
+                  <Text className="text-on-surface-variant text-xs ml-1">(Optional)</Text>
+                </View>
+                <TextInput
+                  value={zoomUrl}
+                  onChangeText={setZoomUrl}
+                  placeholder="https://zoom.us/j/1234567890"
+                  placeholderTextColor={isDark ? '#908fa0' : '#888'}
+                  autoCapitalize="none"
+                  className={`bg-surface-variant/50 text-on-surface px-4 py-3 rounded-lg border ${isDark ? 'border-[#333333]' : 'border-[#e0e0e0]'}`}
                 />
               </View>
 

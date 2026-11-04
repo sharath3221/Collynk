@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity, Modal, Image } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity, Modal, Image, Platform } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { supabase } from '../../../lib/supabase';
 import { MaterialIcons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { useColorScheme } from 'nativewind';
+import { ProjectService } from '../../../services/project.service';
+import { ZoomMeetingModal } from '../../../components/project/ZoomMeetingModal';
+import { NotionIntegrationModal } from '../../../components/project/NotionIntegrationModal';
+import { ProjectMeeting } from '../../../types/project';
 
 export default function ProjectOverviewScreen() {
   const { id } = useLocalSearchParams();
@@ -17,6 +21,10 @@ export default function ProjectOverviewScreen() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [pendingRequests, setPendingRequests] = useState<any[]>([]);
   const [membersModalVisible, setMembersModalVisible] = useState(false);
+  const [meetings, setMeetings] = useState<ProjectMeeting[]>([]);
+  const [tasks, setTasks] = useState<any[]>([]);
+  const [zoomModalVisible, setZoomModalVisible] = useState(false);
+  const [notionModalVisible, setNotionModalVisible] = useState(false);
 
   useEffect(() => {
     fetchInitialData();
@@ -27,11 +35,38 @@ export default function ProjectOverviewScreen() {
       const { data: { user } } = await supabase.auth.getUser();
       setCurrentUserId(user?.id || null);
       
-      await Promise.all([fetchProjectDetails(), fetchProgress(), fetchPendingRequests()]);
+      await Promise.all([
+        fetchProjectDetails(),
+        fetchProgress(),
+        fetchPendingRequests(),
+        fetchMeetings(),
+        fetchAllTasks()
+      ]);
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchMeetings = async () => {
+    try {
+      const data = await ProjectService.getMeetings(id as string);
+      setMeetings(data);
+    } catch (err) {
+      console.error('Error fetching meetings:', err);
+    }
+  };
+
+  const fetchAllTasks = async () => {
+    try {
+      const { data } = await supabase
+        .from('project_tasks')
+        .select('*')
+        .eq('project_id', id);
+      setTasks(data || []);
+    } catch (err) {
+      console.error('Error fetching tasks for overview:', err);
     }
   };
 
@@ -244,6 +279,132 @@ export default function ProjectOverviewScreen() {
           <Text className="font-bold text-on-surface">{project.members?.length} / {project.max_members || '∞'}</Text>
         </TouchableOpacity>
       </View>
+
+      {/* Team Sync & Process Tracking: Zoom & Notion */}
+      <View className="mb-8 bg-surface rounded-3xl p-5 border border-outline/20 shadow-sm">
+        <View className="flex-row items-center justify-between mb-4">
+          <View>
+            <Text className="text-lg font-bold text-on-surface">Process Tracking & Sync</Text>
+            <Text className="text-xs text-on-surface-variant">Live Zoom meetings & Notion to-do lists</Text>
+          </View>
+          <View className="flex-row items-center">
+            <View className="w-2 h-2 rounded-full bg-[#4CAF50] mr-1.5" />
+            <Text className="text-[11px] font-bold text-on-surface-variant">Active</Text>
+          </View>
+        </View>
+
+        {/* Zoom Sync Card */}
+        <View 
+          className="p-4 rounded-2xl mb-3 border border-outline/15"
+          style={{ backgroundColor: isDark ? '#1e1e24' : '#f0f6ff' }}
+        >
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center flex-1 mr-2">
+              <View className="w-8 h-8 rounded-xl bg-[#2D8CFF] items-center justify-center mr-2.5 shadow-sm">
+                <MaterialIcons name="videocam" size={20} color="#fff" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-bold text-on-surface">Zoom Team Meeting</Text>
+                <Text className="text-xs text-on-surface-variant" numberOfLines={1}>
+                  {meetings.length > 0 
+                    ? `Next: ${meetings[0].title}`
+                    : 'Live sync & video calls'}
+                </Text>
+              </View>
+            </View>
+
+            {meetings.length > 0 ? (
+              <TouchableOpacity
+                onPress={() => ProjectService.openZoom(meetings[0].meeting_url)}
+                className="bg-[#2D8CFF] px-3.5 py-1.5 rounded-xl shadow-sm"
+              >
+                <Text className="text-white text-xs font-bold">Join Call</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => setZoomModalVisible(true)}
+                className="bg-[#2D8CFF] px-3 py-1.5 rounded-xl"
+              >
+                <Text className="text-white text-xs font-bold">Schedule</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          <View className="flex-row items-center justify-between pt-2 border-t border-outline/10 mt-1">
+            <Text className="text-[11px] text-on-surface-variant">
+              {meetings.length} scheduled {meetings.length === 1 ? 'meeting' : 'meetings'}
+            </Text>
+            <TouchableOpacity onPress={() => setZoomModalVisible(true)}>
+              <Text className="text-xs font-bold text-[#2D8CFF]">Manage Meetings &gt;</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Notion Tracker Card */}
+        <View 
+          className="p-4 rounded-2xl border border-outline/15"
+          style={{ backgroundColor: isDark ? '#1e1e24' : '#f8f9fa' }}
+        >
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center flex-1 mr-2">
+              <View 
+                className="w-8 h-8 rounded-xl items-center justify-center mr-2.5 border"
+                style={{
+                  backgroundColor: isDark ? '#2b2b33' : '#000000',
+                  borderColor: isDark ? '#444' : '#222',
+                }}
+              >
+                <Text 
+                  className="text-white font-extrabold text-sm"
+                  style={{ fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' }}
+                >
+                  N
+                </Text>
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-bold text-on-surface">Notion Workspace</Text>
+                <Text className="text-xs text-on-surface-variant" numberOfLines={1}>
+                  {project.notion_url ? 'Roadmap & To-Dos connected' : 'To-do lists & sprint backlog'}
+                </Text>
+              </View>
+            </View>
+
+            {project.notion_url ? (
+              <TouchableOpacity
+                onPress={() => ProjectService.openNotion(project.notion_url)}
+                className="px-3.5 py-1.5 rounded-xl shadow-sm"
+                style={{ backgroundColor: isDark ? '#ffffff' : '#000000' }}
+              >
+                <Text 
+                  className="text-xs font-bold"
+                  style={{ color: isDark ? '#000000' : '#ffffff' }}
+                >
+                  Open Board
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => setNotionModalVisible(true)}
+                className="bg-primary px-3 py-1.5 rounded-xl"
+              >
+                <Text className={`text-xs font-bold ${isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                  Connect
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          <View className="flex-row items-center justify-between pt-2 border-t border-outline/10 mt-1">
+            <Text className="text-[11px] text-on-surface-variant">
+              {project.notion_url ? 'Linked to team workspace' : 'Create to-do list & roadmap'}
+            </Text>
+            <TouchableOpacity onPress={() => setNotionModalVisible(true)}>
+              <Text className="text-xs font-bold text-primary">Notion Options &gt;</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+      </View>
       
       {/* Pending Join Requests */}
       {currentUserId === project.creator_id && pendingRequests.length > 0 && (
@@ -316,6 +477,35 @@ export default function ProjectOverviewScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Zoom Modal */}
+      <ZoomMeetingModal
+        visible={zoomModalVisible}
+        onClose={() => setZoomModalVisible(false)}
+        projectId={id as string}
+        projectTitle={project?.title || 'Project'}
+        onMeetingScheduled={() => {
+          fetchMeetings();
+        }}
+      />
+
+      {/* Notion Modal */}
+      <NotionIntegrationModal
+        visible={notionModalVisible}
+        onClose={() => setNotionModalVisible(false)}
+        projectId={id as string}
+        projectTitle={project?.title || 'Project'}
+        projectDescription={project?.description}
+        notionUrl={project?.notion_url}
+        tasks={tasks}
+        onNotionUrlUpdated={(url) => {
+          setProject((prev: any) => ({ ...prev, notion_url: url }));
+        }}
+        onTasksImported={() => {
+          fetchProgress();
+          fetchAllTasks();
+        }}
+      />
       
       <View className="h-20" />
     </ScrollView>

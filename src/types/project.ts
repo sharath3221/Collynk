@@ -37,6 +37,8 @@ export interface Project {
   github_url?: string;
   demo_url?: string;
   banner_url?: string;
+  notion_url?: string;
+  zoom_meeting_url?: string;
   visibility: ProjectVisibility;
   status: ProjectStatus;
   creator_id: string;
@@ -49,4 +51,21 @@ export interface Project {
   creator?: any; // from profiles
   roles?: ProjectRole[];
   members?: ProjectMember[];
+}
+
+export interface ProjectMeeting {
+  id: string;
+  project_id: string;
+  creator_id: string;
+  title: string;
+  scheduled_at: string;
+  meeting_url: string;
+  meeting_id?: string;
+  passcode?: string;
+  created_at: string;
+  creator?: {
+    id: string;
+    name: string;
+    avatar_url?: string;
+  };
 }

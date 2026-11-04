@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator, Keyboard } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator, Keyboard, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { supabase } from '../../../lib/supabase';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useColorScheme } from 'nativewind';
+import { ZoomMeetingModal } from '../../../components/project/ZoomMeetingModal';
 
 export default function ProjectChatScreen() {
   const { id } = useLocalSearchParams();
@@ -17,6 +18,7 @@ export default function ProjectChatScreen() {
   const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [currentUserName, setCurrentUserName] = useState<string>('You');
+  const [zoomModalVisible, setZoomModalVisible] = useState(false);
   
   const scrollViewRef = useRef<any>(null);
 
@@ -147,14 +149,32 @@ export default function ProjectChatScreen() {
 
   const renderMessage = ({ item }: { item: any }) => {
     const isMe = item.user_id === currentUserId;
+    const urlRegex = /(https?:\/\/[^\s]+|zoomus:\/\/[^\s]+)/g;
+    const parts = (item.message || '').split(urlRegex);
     
     return (
-      <View className={`mb-4 max-w-[80%] ${isMe ? 'self-end' : 'self-start'}`}>
+      <View className={`mb-4 max-w-[85%] ${isMe ? 'self-end' : 'self-start'}`}>
         {!isMe && (
           <Text className="text-[10px] text-on-surface-variant mb-1 ml-1">{item.user?.name}</Text>
         )}
-        <View className={`max-w-[80%] p-3 rounded-2xl ${isMe ? 'bg-primary rounded-br-sm' : 'bg-surface rounded-bl-sm border border-outline/20'}`}>
-          <Text className={isMe ? (isDark ? 'text-[#1a1a1a]' : 'text-white') : 'text-on-surface'}>{item.message}</Text>
+        <View className={`p-3 rounded-2xl ${isMe ? 'bg-primary rounded-br-sm' : 'bg-surface rounded-bl-sm border border-outline/20'}`}>
+          <Text className={isMe ? (isDark ? 'text-[#1a1a1a]' : 'text-white') : 'text-on-surface'}>
+            {parts.map((part: string, i: number) => {
+              if (part.match(urlRegex)) {
+                return (
+                  <Text
+                    key={i}
+                    onPress={() => Linking.openURL(part)}
+                    className="underline font-bold"
+                    style={{ color: isMe ? (isDark ? '#000' : '#fff') : '#2D8CFF' }}
+                  >
+                    {part}
+                  </Text>
+                );
+              }
+              return part;
+            })}
+          </Text>
           <Text className={`text-[10px] mt-1 ${isMe ? (isDark ? 'text-[#333]' : 'text-white/70') : 'text-on-surface-variant'}`}>
             {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </Text>
@@ -198,6 +218,13 @@ export default function ProjectChatScreen() {
         className="p-4 border-t border-outline/20 bg-surface flex-row items-center"
         style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
+        <TouchableOpacity
+          onPress={() => setZoomModalVisible(true)}
+          className="mr-2.5 w-11 h-11 rounded-full bg-[#2D8CFF]/15 items-center justify-center"
+        >
+          <MaterialIcons name="videocam" size={22} color="#2D8CFF" />
+        </TouchableOpacity>
+
         <TextInput
           className="flex-1 bg-surface-variant/50 text-on-surface rounded-full px-4 py-3 mr-3 border border-outline/10"
           placeholder="Type a message..."
@@ -210,11 +237,18 @@ export default function ProjectChatScreen() {
         <TouchableOpacity 
           onPress={sendMessage}
           disabled={!inputText.trim()}
-          className={`w-12 h-12 rounded-full items-center justify-center ${inputText.trim() ? 'bg-primary' : 'bg-surface-variant'}`}
+          className={`w-11 h-11 rounded-full items-center justify-center ${inputText.trim() ? 'bg-primary' : 'bg-surface-variant'}`}
         >
           <MaterialIcons name="send" size={20} color={inputText.trim() ? '#fff' : (isDark ? '#666' : '#999')} />
         </TouchableOpacity>
       </View>
+
+      <ZoomMeetingModal
+        visible={zoomModalVisible}
+        onClose={() => setZoomModalVisible(false)}
+        projectId={id as string}
+        projectTitle="Project"
+      />
     </KeyboardAvoidingView>
   );
 }

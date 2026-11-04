@@ -82,6 +82,9 @@ campusconnect/
 │   │   └── gamification.tsx      # Standalone gamification page
 │   │
 │   ├── components/               # Shared components
+│   │   ├── project/              # Project workspace modals & components
+│   │   │   ├── NotionIntegrationModal.tsx # Notion board linking, template generator, import/export
+│   │   │   └── ZoomMeetingModal.tsx       # Live Zoom meetings & scheduling
 │   │   ├── ui/                   # Design system components
 │   │   │   ├── Avatar.tsx        # User avatar with status ring
 │   │   │   ├── Badge.tsx         # Achievement badge
@@ -106,6 +109,7 @@ campusconnect/
 │   │   ├── match.service.ts      # Matchmaking queue, realtime subscription
 │   │   ├── notification.service.ts # Push notification helpers
 │   │   ├── profile.service.ts    # Profile CRUD, avatar upload
+│   │   ├── project.service.ts    # Project workspace, Zoom meetings, Notion sync & parsing
 │   │   └── story.service.ts      # Campus stories CRUD
 │   │
 │   ├── store/                    # Zustand state stores
@@ -206,9 +210,12 @@ campusconnect/
 ### Projects Tables
 | Table | Purpose |
 |---|---|
-| `projects` | Student projects (title, description, skills_needed, status) |
+| `projects` | Student projects (title, description, skills_needed, status, notion_url, zoom_meeting_url) |
 | `project_applications` | Join requests |
 | `project_members` | Team members |
+| `project_tasks` | Sprint Kanban tasks (To Do, In Progress, Review, Completed) |
+| `project_meetings` | Scheduled team Zoom sync meetings |
+| `project_chat` | Realtime team chat messages |
 
 **All tables have RLS enabled.** Users can only read/write their own data.
 
@@ -244,6 +251,21 @@ login.tsx → Supabase Auth (Google OAuth / email) → useAuthStore listener →
               ↓                                                               ↓
          Deep link handler                                    Has profile? → (tabs)/home
          (OAuth redirect)                                     No profile? → create-profile
+```
+
+### Project Collaboration & Tracking Flow (Zoom & Notion)
+```
+Project Tasks / Overview
+   ├── Zoom Sync:
+   │    ├── Instant Meeting: launches Zoom app/web via Linking
+   │    ├── Schedule Meeting: inserts into `project_meetings`, notifies in `project_chat`
+   │    └── Join Meeting: 1-tap deep link (`zoomus://` or https web fallback)
+   │
+   └── Notion Process Tracker:
+        ├── Connect URL: stores `notion_url` in `projects` table
+        ├── Create To-Dos: generates structured project roadmap template for Notion
+        ├── Export Tasks: formats Kanban tasks to Notion markdown checkboxes (`- [ ]`)
+        └── Import Tasks: pastes Notion checklist and batch-creates records in `project_tasks`
 ```
 
 ---

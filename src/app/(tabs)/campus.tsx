@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Image, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Image, Alert, Platform } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -197,6 +197,13 @@ export default function CampusScreen() {
     return clubs;
   }, [clubs, activeTab, joinedClubIds]);
 
+  // Floating Action Button positioning: float comfortably 16px above the floating tab bar
+  const tabBarHeight = 64;
+  const tabBarBottom = Platform.OS === 'ios' ? 20 : 16;
+  const safeBottom = insets.bottom > 0 ? insets.bottom : 0;
+  const fabBottom = safeBottom + tabBarBottom + tabBarHeight + 16;
+  const menuBottom = fabBottom + 64;
+
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <ScreenHeader
@@ -206,7 +213,7 @@ export default function CampusScreen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 130 }}
+        contentContainerStyle={{ paddingBottom: fabBottom + 70 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -488,7 +495,10 @@ export default function CampusScreen() {
 
       {/* FAB Popup Menu */}
       {isFabMenuOpen && (
-        <View className="absolute bottom-32 right-6 items-end gap-3 z-50">
+        <View 
+          className="absolute right-6 items-end gap-3 z-50"
+          style={{ bottom: menuBottom }}
+        >
           <TouchableOpacity
             className="flex-row items-center gap-3 bg-surface-container-highest px-4 py-3 rounded-full shadow-lg border border-outline-variant/20"
             onPress={() => {
@@ -518,7 +528,15 @@ export default function CampusScreen() {
 
       {/* Floating Action Button */}
       <TouchableOpacity
-        className="absolute bottom-20 right-6 w-14 h-14 rounded-2xl bg-primary items-center justify-center shadow-xl z-50 active:opacity-90"
+        className="absolute right-6 w-14 h-14 rounded-2xl bg-primary items-center justify-center shadow-xl z-50 active:opacity-90"
+        style={{
+          bottom: fabBottom,
+          shadowColor: Colors.primary,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.35,
+          shadowRadius: 8,
+          elevation: 6,
+        }}
         onPress={handleFabPress}
         activeOpacity={0.8}
         accessibilityLabel="Create or register"

@@ -170,6 +170,8 @@ export const ZoomMeetingModal: React.FC<ZoomMeetingModalProps> = ({
     setTimeText(`${hours}:${mins}`);
   };
 
+  if (!visible) return null;
+
   return (
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
       <KeyboardAvoidingView

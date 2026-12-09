@@ -6,6 +6,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useColorScheme } from 'nativewind';
 import { supabase } from '../../../lib/supabase';
 import { ZoomMeetingModal } from '../../../components/project/ZoomMeetingModal';
+import { ContinuityDashboardModal } from '../../../components/continuity/ContinuityDashboardModal';
 
 export default function ProjectWorkspaceLayout() {
   const { id } = useLocalSearchParams();
@@ -16,6 +17,7 @@ export default function ProjectWorkspaceLayout() {
   const isDark = colorScheme === 'dark';
 
   const [zoomModalVisible, setZoomModalVisible] = useState(false);
+  const [continuityModalVisible, setContinuityModalVisible] = useState(false);
   const [projectTitle, setProjectTitle] = useState('Project');
 
   useEffect(() => {
@@ -55,6 +57,15 @@ export default function ProjectWorkspaceLayout() {
         </TouchableOpacity>
         <Text className="text-xl font-bold text-on-surface flex-1" numberOfLines={1}>Project Workspace</Text>
         
+        {/* Quick Continuity Health Button in Header */}
+        <TouchableOpacity 
+          onPress={() => setContinuityModalVisible(true)}
+          className="mr-2 p-1.5 rounded-xl bg-[#4CAF50]/15 flex-row items-center"
+          activeOpacity={0.7}
+        >
+          <MaterialIcons name="shield" size={20} color="#4CAF50" />
+        </TouchableOpacity>
+
         {/* Quick Zoom Meeting Button in Header */}
         <TouchableOpacity 
           onPress={() => setZoomModalVisible(true)}
@@ -101,12 +112,25 @@ export default function ProjectWorkspaceLayout() {
       </View>
 
       {/* Header Zoom Modal */}
-      <ZoomMeetingModal
-        visible={zoomModalVisible}
-        onClose={() => setZoomModalVisible(false)}
-        projectId={projectId}
-        projectTitle={projectTitle}
-      />
+      {zoomModalVisible && (
+        <ZoomMeetingModal
+          visible={zoomModalVisible}
+          onClose={() => setZoomModalVisible(false)}
+          projectId={projectId}
+          projectTitle={projectTitle}
+        />
+      )}
+
+      {/* Continuity Dashboard Modal */}
+      {continuityModalVisible && (
+        <ContinuityDashboardModal
+          visible={continuityModalVisible}
+          onClose={() => setContinuityModalVisible(false)}
+          projectId={projectId}
+          projectTitle={projectTitle}
+          isOwnerOrLeader={true}
+        />
+      )}
     </SafeAreaView>
   );
 }

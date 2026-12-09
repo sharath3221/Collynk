@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useColorScheme } from 'nativewind';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { Card } from '../components/ui/Card';
@@ -18,16 +19,19 @@ interface SettingRowProps {
 }
 
 function SettingRow({ icon, title, onPress, rightElement, danger }: SettingRowProps) {
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
   const content = (
     <View className="flex-row items-center justify-between py-3">
       <View className="flex-row items-center gap-4">
-        <View className={`w-10 h-10 rounded-full items-center justify-center ${danger ? 'bg-error/10' : 'bg-surface-variant'}`}>
-          <MaterialIcons name={icon} size={20} color={danger ? Colors.error : Colors.primary} />
+        <View className={`w-10 h-10 rounded-full items-center justify-center ${danger ? 'bg-error/10' : (isDark ? 'bg-primary/20' : 'bg-surface-variant')}`}>
+          <MaterialIcons name={icon} size={20} color={danger ? Colors.error : (isDark ? '#bec2ff' : Colors.primary)} />
         </View>
         <Text className={`text-[16px] font-semibold ${danger ? 'text-error' : 'text-on-surface'}`}>{title}</Text>
       </View>
       {rightElement || (
-        <MaterialIcons name="chevron-right" size={24} color={Colors.outlineVariant} />
+        <MaterialIcons name="chevron-right" size={24} color={isDark ? '#8e8a97' : Colors.outlineVariant} />
       )}
     </View>
   );
@@ -48,8 +52,10 @@ export default function SettingsScreen() {
   const { colorScheme, setColorScheme } = useColorScheme();
   const isDarkMode = colorScheme === 'dark';
 
-  const toggleDarkMode = () => {
-    setColorScheme(isDarkMode ? 'light' : 'dark');
+  const toggleDarkMode = (val: boolean) => {
+    const nextScheme = val ? 'dark' : 'light';
+    setColorScheme(nextScheme);
+    AsyncStorage.setItem('collynk_theme_preference', nextScheme).catch(() => {});
   };
 
   const handleSignOut = async () => {

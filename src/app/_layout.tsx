@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { DarkTheme, DefaultTheme, ThemeProvider, Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { View, ActivityIndicator, Image, Text } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useColorScheme } from 'nativewind';
 import { useAuthStore } from '../store/useAuthStore';
 import { useProfileStore } from '../store/useProfileStore';
@@ -33,22 +34,14 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (session?.user.id) {
-      fetchProfile(session.user.id).then((prof) => {
-        if (!prof) {
-          supabase.auth.getUser().then(({ error }) => {
-            if (error) {
-              supabase.auth.signOut();
-              clearProfile();
-            }
-          });
-        }
+      fetchProfile(session.user.id).then(() => {
         setIsReady(true);
       });
     } else if (!authLoading) {
       clearProfile();
       setIsReady(true);
     }
-  }, [session, authLoading]);
+  }, [session, authLoading, fetchProfile, clearProfile]);
 
   useEffect(() => {
     if (!isReady || authLoading) return;
@@ -96,8 +89,18 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
-  const { colorScheme } = useColorScheme();
+  const { colorScheme, setColorScheme } = useColorScheme();
   const theme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+
+  useEffect(() => {
+    AsyncStorage.getItem('collynk_theme_preference')
+      .then((savedTheme) => {
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          setColorScheme(savedTheme);
+        }
+      })
+      .catch(() => {});
+  }, [setColorScheme]);
   
   return (
     <ThemeProvider value={theme}>

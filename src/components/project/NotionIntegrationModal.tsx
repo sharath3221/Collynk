@@ -137,6 +137,8 @@ export const NotionIntegrationModal: React.FC<NotionIntegrationModalProps> = ({
     }
   };
 
+  if (!visible) return null;
+
   return (
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
       <KeyboardAvoidingView

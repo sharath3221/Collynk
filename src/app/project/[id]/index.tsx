@@ -6,12 +6,19 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { useColorScheme } from 'nativewind';
 import { ProjectService } from '../../../services/project.service';
+import { ContinuityService } from '../../../services/continuity.service';
 import { ZoomMeetingModal } from '../../../components/project/ZoomMeetingModal';
 import { NotionIntegrationModal } from '../../../components/project/NotionIntegrationModal';
+import { CommitmentAgreementModal } from '../../../components/continuity/CommitmentAgreementModal';
+import { ContinuityDashboardModal } from '../../../components/continuity/ContinuityDashboardModal';
+import { MemberExitModal } from '../../../components/continuity/MemberExitModal';
+import { HandoverManagementModal } from '../../../components/continuity/HandoverManagementModal';
 import { ProjectMeeting } from '../../../types/project';
+import { ProjectAgreement, ExitRequest, ContinuityHealthReport } from '../../../types/continuity';
 
 export default function ProjectOverviewScreen() {
   const { id } = useLocalSearchParams();
+  const projectId = (Array.isArray(id) ? id[0] : id) as string;
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   
@@ -26,6 +33,20 @@ export default function ProjectOverviewScreen() {
   const [zoomModalVisible, setZoomModalVisible] = useState(false);
   const [notionModalVisible, setNotionModalVisible] = useState(false);
 
+  // Continuity & Agreement State
+  const [agreementModalVisible, setAgreementModalVisible] = useState(false);
+  const [continuityModalVisible, setContinuityModalVisible] = useState(false);
+  const [exitModalVisible, setExitModalVisible] = useState(false);
+  const [handoverModalVisible, setHandoverModalVisible] = useState(false);
+  const [handoverMode, setHandoverMode] = useState<'author' | 'review'>('author');
+  const [selectedExitRequest, setSelectedExitRequest] = useState<ExitRequest | null>(null);
+
+  const [agreement, setAgreement] = useState<ProjectAgreement | null>(null);
+  const [hasAcceptedAgreement, setHasAcceptedAgreement] = useState(false);
+  const [continuityReport, setContinuityReport] = useState<ContinuityHealthReport | null>(null);
+  const [pendingExitRequests, setPendingExitRequests] = useState<ExitRequest[]>([]);
+  const [currentUserMember, setCurrentUserMember] = useState<any>(null);
+
   useEffect(() => {
     fetchInitialData();
   }, [id]);
@@ -33,14 +54,16 @@ export default function ProjectOverviewScreen() {
   const fetchInitialData = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      setCurrentUserId(user?.id || null);
+      const userId = user?.id || null;
+      setCurrentUserId(userId);
       
       await Promise.all([
         fetchProjectDetails(),
         fetchProgress(),
         fetchPendingRequests(),
         fetchMeetings(),
-        fetchAllTasks()
+        fetchAllTasks(),
+        fetchContinuityData(userId)
       ]);
     } catch (error) {
       console.error(error);
@@ -49,9 +72,40 @@ export default function ProjectOverviewScreen() {
     }
   };
 
+  const fetchContinuityData = async (userId: string | null) => {
+    if (!projectId) return;
+    try {
+      const projId = projectId;
+      const ag = await ContinuityService.getAgreement(projId);
+      setAgreement(ag);
+
+      if (userId) {
+        const acceptance = await ContinuityService.getMemberAcceptance(projId, userId);
+        setHasAcceptedAgreement(!!acceptance);
+
+        // Fetch current user's membership details in project_members
+        const { data: memberRec } = await supabase
+          .from('project_members')
+          .select('*')
+          .eq('project_id', projId)
+          .eq('user_id', userId)
+          .maybeSingle();
+        setCurrentUserMember(memberRec);
+      }
+
+      const health = await ContinuityService.getHealthReport(projId);
+      setContinuityReport(health);
+
+      const exits = await ContinuityService.getExitRequests(projId);
+      setPendingExitRequests(exits.filter(e => e.status === 'Exit Requested' || e.status === 'Handover Pending'));
+    } catch (err) {
+      console.warn('Error fetching continuity data:', err);
+    }
+  };
+
   const fetchMeetings = async () => {
     try {
-      const data = await ProjectService.getMeetings(id as string);
+      const data = await ProjectService.getMeetings(projectId);
       setMeetings(data);
     } catch (err) {
       console.error('Error fetching meetings:', err);
@@ -222,8 +276,13 @@ export default function ProjectOverviewScreen() {
   const percentComplete = progress.total === 0 ? 0 : Math.round((progress.completed / progress.total) * 100);
 
   return (
-    <ScrollView className="flex-1 px-4 py-6" showsVerticalScrollIndicator={false}>
-      {/* Title & Status */}
+    <View className="flex-1">
+      <ScrollView 
+        className="flex-1 px-4 py-6" 
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Title & Status */}
       <View className="mb-6">
         <Text className="text-3xl font-bold text-on-surface mb-2">{project.title}</Text>
         <View className="flex-row items-center">
@@ -406,6 +465,175 @@ export default function ProjectOverviewScreen() {
 
       </View>
       
+      {/* Team Commitment & Continuity Hub */}
+      <View className="mb-8 bg-surface rounded-3xl p-5 border border-outline/20 shadow-sm">
+        <View className="flex-row items-center justify-between mb-4">
+          <View>
+            <Text className="text-lg font-bold text-on-surface">Commitment & Continuity</Text>
+            <Text className="text-xs text-on-surface-variant">Team agreements, handover & risk mitigation</Text>
+          </View>
+          <TouchableOpacity 
+            onPress={() => setContinuityModalVisible(true)}
+            className="flex-row items-center px-2.5 py-1 rounded-full bg-[#4CAF50]/15"
+          >
+            <MaterialIcons name="shield" size={14} color="#4CAF50" className="mr-1" />
+            <Text className="text-[11px] font-bold text-[#4CAF50]">
+              {continuityReport ? `${continuityReport.completionRatePercent}% Safe` : 'Healthy'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* 1. Project Commitment Agreement Card */}
+        <View 
+          className="p-4 rounded-2xl mb-3 border border-outline/15"
+          style={{ backgroundColor: isDark ? '#1a1d24' : '#f4f6fb' }}
+        >
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center flex-1 mr-2">
+              <View className="w-8 h-8 rounded-xl bg-primary/20 items-center justify-center mr-2.5">
+                <MaterialIcons name="gavel" size={18} color={isDark ? '#bec2ff' : '#4648d4'} />
+              </View>
+              <View className="flex-1">
+                <View className="flex-row items-center">
+                  <Text className="text-sm font-bold text-on-surface mr-2">Commitment Agreement</Text>
+                  <View className="bg-primary/10 px-2 py-0.5 rounded-full">
+                    <Text className="text-[10px] font-bold text-primary">v{agreement?.current_version || 1}.0</Text>
+                  </View>
+                </View>
+                <Text className="text-xs text-on-surface-variant" numberOfLines={1}>
+                  {agreement?.weekly_hours_commitment || 8} hrs/wk • {agreement?.meeting_frequency || 'Weekly'} sync • 8 policies
+                </Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setAgreementModalVisible(true)}
+              className={`px-3 py-1.5 rounded-xl ${hasAcceptedAgreement ? 'bg-[#4CAF50]/15' : 'bg-primary'}`}
+            >
+              <Text className={`text-xs font-bold ${hasAcceptedAgreement ? 'text-[#4CAF50]' : (isDark ? 'text-[#1a1a1a]' : 'text-white')}`}>
+                {hasAcceptedAgreement ? '✓ Accepted' : 'Review & Sign'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View className="flex-row items-center justify-between pt-2 border-t border-outline/10 mt-1">
+            <Text className="text-[11px] text-on-surface-variant">
+              {hasAcceptedAgreement ? 'Terms verified for fair accountability' : 'Review roles, exit & ownership policies'}
+            </Text>
+            <TouchableOpacity onPress={() => setAgreementModalVisible(true)}>
+              <Text className="text-xs font-bold text-primary">
+                {currentUserId === project?.creator_id ? 'Edit Policies >' : 'View Agreement >'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* 2. Continuity Safeguards & SPOF Risk Card */}
+        <View 
+          className="p-4 rounded-2xl mb-3 border border-outline/15"
+          style={{ backgroundColor: isDark ? '#1d1b24' : '#faf5ff' }}
+        >
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center flex-1 mr-2">
+              <View className={`w-8 h-8 rounded-xl items-center justify-center mr-2.5 ${(continuityReport?.singlePointOfFailureTasks?.length || 0) > 0 ? 'bg-[#FF9800]/20' : 'bg-[#4CAF50]/20'}`}>
+                <MaterialIcons 
+                  name={(continuityReport?.singlePointOfFailureTasks?.length || 0) > 0 ? 'warning' : 'verified-user'} 
+                  size={18} 
+                  color={(continuityReport?.singlePointOfFailureTasks?.length || 0) > 0 ? '#FF9800' : '#4CAF50'} 
+                />
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-bold text-on-surface">Continuity Safeguards</Text>
+                <Text className="text-xs text-on-surface-variant" numberOfLines={1}>
+                  {(continuityReport?.singlePointOfFailureTasks?.length || 0) > 0 
+                    ? `${continuityReport?.singlePointOfFailureTasks?.length} tasks need backup assignees`
+                    : 'All active tasks have backup coverage'}
+                </Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setContinuityModalVisible(true)}
+              className="px-3 py-1.5 rounded-xl bg-surface border border-outline/20"
+            >
+              <Text className="text-xs font-bold text-on-surface">Inspect</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View className="flex-row items-center justify-between pt-2 border-t border-outline/10 mt-1">
+            <Text className="text-[11px] text-on-surface-variant">
+              {continuityReport?.blockedTasksCount || 0} blocked • {pendingExitRequests.length} pending handovers
+            </Text>
+            <TouchableOpacity onPress={() => setContinuityModalVisible(true)}>
+              <Text className="text-xs font-bold text-primary">Health Details &gt;</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* 3. Member Handover / Exit Action Triggers */}
+        {/* If Current User has an active exit request */}
+        {currentUserMember?.membership_status === 'Exit Requested' || currentUserMember?.membership_status === 'Handover Pending' ? (
+          <View className="p-3.5 rounded-2xl bg-[#FF9800]/10 border border-[#FF9800]/25 mb-2">
+            <View className="flex-row items-center mb-1.5">
+              <MaterialIcons name="assignment-late" size={18} color="#FF9800" className="mr-2" />
+              <Text className="text-xs font-bold text-[#FF9800]">Handover Required ({currentUserMember.membership_status})</Text>
+            </View>
+            <Text className="text-[11px] text-on-surface-variant mb-3">
+              Document your completed work, known bugs, and resources so team momentum continues seamlessly.
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setHandoverMode('author');
+                setHandoverModalVisible(true);
+              }}
+              className="bg-[#FF9800] py-2 px-3 rounded-xl items-center"
+            >
+              <Text className="text-white text-xs font-bold">Write / Edit Handover Document</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
+        {/* If Owner/Leader and there are pending exit requests to review */}
+        {currentUserId === project?.creator_id && pendingExitRequests.length > 0 ? (
+          <View className="p-3.5 rounded-2xl bg-primary/10 border border-primary/25 mb-2">
+            <View className="flex-row items-center justify-between mb-1.5">
+              <View className="flex-row items-center">
+                <MaterialIcons name="rate-review" size={18} color={isDark ? '#bec2ff' : '#4648d4'} className="mr-2" />
+                <Text className="text-xs font-bold text-primary">{pendingExitRequests.length} Handover(s) Awaiting Review</Text>
+              </View>
+            </View>
+            <Text className="text-[11px] text-on-surface-variant mb-3">
+              Review departing member handover notes, reassign pending tasks, and verify team access safely.
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setSelectedExitRequest(pendingExitRequests[0]);
+                setHandoverMode('review');
+                setHandoverModalVisible(true);
+              }}
+              className="bg-primary py-2 px-3 rounded-xl items-center"
+            >
+              <Text className={`${isDark ? 'text-[#1a1a1a]' : 'text-white'} text-xs font-bold`}>
+                Review Handover & Reassign Tasks
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
+        {/* Regular Member Exit Button (shown if user is a member and hasn't requested exit) */}
+        {currentUserMember && currentUserMember.membership_status === 'Active' ? (
+          <View className="flex-row justify-end mt-1">
+            <TouchableOpacity 
+              onPress={() => setExitModalVisible(true)}
+              className="flex-row items-center py-1.5 px-3 rounded-xl bg-outline/10"
+            >
+              <MaterialIcons name="exit-to-app" size={16} color={isDark ? '#aaa' : '#666'} className="mr-1.5" />
+              <Text className="text-xs font-medium text-on-surface-variant">Leave Project / Handover</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </View>
+      
       {/* Pending Join Requests */}
       {currentUserId === project.creator_id && pendingRequests.length > 0 && (
         <View className="mb-8 bg-surface rounded-3xl p-5 border border-outline/20">
@@ -444,6 +672,9 @@ export default function ProjectOverviewScreen() {
         </TouchableOpacity>
       )}
       
+      <View className="h-24" />
+    </ScrollView>
+
       {/* Members Modal */}
       <Modal visible={membersModalVisible} animationType="slide" transparent={true} onRequestClose={() => setMembersModalVisible(false)}>
         <View className="flex-1 justify-end bg-black/50">
@@ -479,35 +710,108 @@ export default function ProjectOverviewScreen() {
       </Modal>
 
       {/* Zoom Modal */}
-      <ZoomMeetingModal
-        visible={zoomModalVisible}
-        onClose={() => setZoomModalVisible(false)}
-        projectId={id as string}
-        projectTitle={project?.title || 'Project'}
-        onMeetingScheduled={() => {
-          fetchMeetings();
-        }}
-      />
+      {zoomModalVisible && (
+        <ZoomMeetingModal
+          visible={zoomModalVisible}
+          onClose={() => setZoomModalVisible(false)}
+          projectId={projectId}
+          projectTitle={project?.title || 'Project'}
+          onMeetingScheduled={() => {
+            fetchMeetings();
+          }}
+        />
+      )}
 
       {/* Notion Modal */}
-      <NotionIntegrationModal
-        visible={notionModalVisible}
-        onClose={() => setNotionModalVisible(false)}
-        projectId={id as string}
-        projectTitle={project?.title || 'Project'}
-        projectDescription={project?.description}
-        notionUrl={project?.notion_url}
-        tasks={tasks}
-        onNotionUrlUpdated={(url) => {
-          setProject((prev: any) => ({ ...prev, notion_url: url }));
-        }}
-        onTasksImported={() => {
-          fetchProgress();
-          fetchAllTasks();
-        }}
-      />
-      
-      <View className="h-20" />
-    </ScrollView>
+      {notionModalVisible && (
+        <NotionIntegrationModal
+          visible={notionModalVisible}
+          onClose={() => setNotionModalVisible(false)}
+          projectId={projectId}
+          projectTitle={project?.title || 'Project'}
+          projectDescription={project?.description}
+          notionUrl={project?.notion_url}
+          tasks={tasks}
+          onNotionUrlUpdated={(url) => {
+            setProject((prev: any) => ({ ...prev, notion_url: url }));
+          }}
+          onTasksImported={() => {
+            fetchProgress();
+            fetchAllTasks();
+          }}
+        />
+      )}
+
+      {/* Commitment Agreement Modal */}
+      {agreementModalVisible && (
+        <CommitmentAgreementModal
+          visible={agreementModalVisible}
+          onClose={() => setAgreementModalVisible(false)}
+          projectId={projectId}
+          projectTitle={project?.title || 'Project'}
+          isOwnerOrLeader={currentUserId === project?.creator_id}
+          currentUserId={currentUserId || undefined}
+          onAccepted={() => {
+            setHasAcceptedAgreement(true);
+            fetchContinuityData(currentUserId);
+          }}
+        />
+      )}
+
+      {/* Continuity Dashboard Modal */}
+      {continuityModalVisible && (
+        <ContinuityDashboardModal
+          visible={continuityModalVisible}
+          onClose={() => setContinuityModalVisible(false)}
+          projectId={projectId}
+          projectTitle={project?.title || 'Project'}
+          isOwnerOrLeader={currentUserId === project?.creator_id}
+          onOpenHandoverReview={(req) => {
+            setSelectedExitRequest(req);
+            setHandoverMode('review');
+            setHandoverModalVisible(true);
+          }}
+        />
+      )}
+
+      {/* Member Exit Modal */}
+      {exitModalVisible && (
+        <MemberExitModal
+          visible={exitModalVisible}
+          onClose={() => setExitModalVisible(false)}
+          projectId={projectId}
+          projectTitle={project?.title || 'Project'}
+          isOwner={currentUserId === project?.creator_id}
+          assignedTasks={tasks.filter(t => (t.assignee_id || t.assigned_to) === currentUserId)}
+          onExitInitiated={(isEmergency) => {
+            fetchContinuityData(currentUserId);
+            if (!isEmergency) {
+              setHandoverMode('author');
+              setHandoverModalVisible(true);
+            }
+          }}
+        />
+      )}
+
+      {/* Handover Management Modal */}
+      {handoverModalVisible && (
+        <HandoverManagementModal
+          visible={handoverModalVisible}
+          onClose={() => {
+            setHandoverModalVisible(false);
+            setSelectedExitRequest(null);
+          }}
+          projectId={projectId}
+          projectTitle={project?.title || 'Project'}
+          mode={handoverMode}
+          exitRequest={selectedExitRequest || (pendingExitRequests.length > 0 ? pendingExitRequests[0] : null)}
+          pendingTasks={tasks.filter(t => (t.assignee_id || t.assigned_to) === (selectedExitRequest?.user_id || currentUserId))}
+          teamMembers={project?.members || []}
+          onHandoverProcessed={() => {
+            fetchInitialData();
+          }}
+        />
+      )}
+    </View>
   );
 }

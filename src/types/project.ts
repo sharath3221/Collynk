@@ -5,7 +5,7 @@ export type ProjectVisibility = 'Public' | 'College Only' | 'Invite Only';
 export type ProjectStatus = 'Recruiting' | 'In Progress' | 'Completed';
 export type JoinRequestStatus = 'Pending' | 'Accepted' | 'Rejected';
 export type TaskPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
-export type TaskStatus = 'To Do' | 'In Progress' | 'Review' | 'Completed';
+export type TaskStatus = 'To Do' | 'In Progress' | 'Review' | 'Completed' | 'Blocked' | 'Backlog' | 'Assigned';
 
 export interface ProjectRole {
   id: string;
@@ -21,7 +21,53 @@ export interface ProjectMember {
   project_id: string;
   user_id: string;
   role: string;
+  role_id?: string;
+  membership_status?: string;
+  commitment_agreed?: boolean;
+  agreed_at?: string;
+  assigned_responsibilities?: string;
   joined_at: string;
+  profiles?: {
+    id?: string;
+    name: string;
+    avatar_url?: string;
+    college_name?: string;
+    department?: string;
+  };
+}
+
+export interface ProjectTask {
+  id: string;
+  project_id: string;
+  title: string;
+  description?: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+  assignee_id?: string;
+  backup_member_id?: string;
+  creator_id?: string;
+  deadline?: string;
+  estimated_effort_hours?: number;
+  actual_effort_hours?: number;
+  github_issue_url?: string;
+  github_pr_url?: string;
+  notion_page_url?: string;
+  zoom_meeting_id?: string;
+  completion_evidence?: string;
+  blocked_reason?: string;
+  difficulty?: string;
+  created_at: string;
+  updated_at?: string;
+  assignee?: {
+    id?: string;
+    name: string;
+    avatar_url?: string;
+  };
+  backup_member?: {
+    id?: string;
+    name: string;
+    avatar_url?: string;
+  };
 }
 
 export interface Project {

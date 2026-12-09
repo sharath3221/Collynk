@@ -33,6 +33,9 @@ app.use('/api/payments', paymentRoutes);
 const projectRoutes = require('./src/routes/projects.routes');
 app.use('/api/projects', projectRoutes);
 
+const continuityRoutes = require('./src/routes/continuity.routes');
+app.use('/api/continuity', continuityRoutes);
+
 app.get('/', (req, res) => {
   res.status(200).json({ status: 'Campus Connect Backend is running!' });
 });

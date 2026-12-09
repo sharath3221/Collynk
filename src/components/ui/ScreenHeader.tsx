@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useColorScheme } from 'nativewind';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brand, Colors } from '../../constants/design-tokens';
 
@@ -31,6 +32,9 @@ export function ScreenHeader({
   onNotificationPress,
   transparent = false,
 }: ScreenHeaderProps) {
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
   return (
     <View
       className={`flex-row justify-between items-center px-5 w-full h-14 z-50 ${
@@ -46,7 +50,7 @@ export function ScreenHeader({
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <MaterialIcons name="arrow-back" size={22} color={Colors.onSurfaceVariant} />
+            <MaterialIcons name="arrow-back" size={22} color={isDark ? '#e2e2e8' : Colors.onSurfaceVariant} />
           </TouchableOpacity>
         )}
         {showLogo && (

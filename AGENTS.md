@@ -82,6 +82,14 @@ campusconnect/
 │   │   └── gamification.tsx      # Standalone gamification page
 │   │
 │   ├── components/               # Shared components
+│   │   ├── continuity/           # Team Commitment & Continuity System components
+│   │   │   ├── CommitmentAgreementModal.tsx # 8-policy agreement review & leader editor
+│   │   │   ├── MemberExitModal.tsx          # Member exit & emergency release flow
+│   │   │   ├── HandoverManagementModal.tsx  # Handover doc authoring & leader review
+│   │   │   ├── ContinuityDashboardModal.tsx # Single Point of Failure (SPOF) risk inspector
+│   │   │   ├── ContributionProfileModal.tsx # Constructive, fair contribution tracking
+│   │   │   ├── GitHubIntegrationModal.tsx   # Repo connect, issues/PRs, access review
+│   │   │   └── TaskDetailModal.tsx          # Task accountability & backup coverage
 │   │   ├── project/              # Project workspace modals & components
 │   │   │   ├── NotionIntegrationModal.tsx # Notion board linking, template generator, import/export
 │   │   │   └── ZoomMeetingModal.tsx       # Live Zoom meetings & scheduling
@@ -104,6 +112,7 @@ campusconnect/
 │   │   ├── auth.service.ts       # Google OAuth, Supabase auth helpers
 │   │   ├── call.service.ts       # LiveKit token fetch, icebreakers
 │   │   ├── campus.service.ts     # Events, clubs, teams, stories CRUD
+│   │   ├── continuity.service.ts # Commitment agreements, exits, handovers, SPOF health
 │   │   ├── feed.service.ts       # Home feed data aggregation
 │   │   ├── gamification.service.ts # XP, streaks, challenges (calls backend API)
 │   │   ├── match.service.ts      # Matchmaking queue, realtime subscription
@@ -125,7 +134,8 @@ campusconnect/
 │   │   └── theme.ts              # React Navigation theme
 │   │
 │   ├── types/
-│   │   └── project.ts            # Project TypeScript interfaces
+│   │   ├── continuity.ts         # Continuity agreements, handovers, health report interfaces
+│   │   └── project.ts            # Project & Kanban task interfaces
 │   │
 │   ├── hooks/                    # Custom hooks (color scheme)
 │   ├── providers/
@@ -142,6 +152,7 @@ campusconnect/
 │       ├── middleware/
 │       │   └── auth.middleware.js # JWT verification via Supabase Admin, exports supabaseAdmin
 │       ├── routes/
+│       │   ├── continuity.routes.js   # /api/continuity/* (Handover, exits, health, ownership)
 │       │   ├── gamification.routes.js # /api/gamification/*
 │       │   ├── payment.routes.js      # /api/payments/*
 │       │   └── projects.routes.js     # /api/projects/* (Gemini AI recommendations)
@@ -158,6 +169,7 @@ campusconnect/
 │   ├── phase4_gamification.sql   # user_gamification, xp_transactions, badges, user_badges
 │   ├── phase4_daily_challenges.sql # daily_challenges, user_daily_challenges
 │   ├── phase5_projects_schema.sql  # Projects, applications, team members
+│   ├── phase6_team_continuity_schema.sql # Commitment agreements, exits, handovers, SPOF safeguards
 │   ├── matchmaking_rpc.sql       # RPC for atomic matchmaking
 │   ├── notifications_schema.sql  # Notifications table
 │   ├── razorpay_schema.sql       # Payment records
@@ -207,15 +219,28 @@ campusconnect/
 | `campus_stories` | Short-lived campus stories |
 | `notifications` | In-app notifications |
 
-### Projects Tables
+### Projects & Continuity Tables
 | Table | Purpose |
 |---|---|
 | `projects` | Student projects (title, description, skills_needed, status, notion_url, zoom_meeting_url) |
 | `project_applications` | Join requests |
-| `project_members` | Team members |
-| `project_tasks` | Sprint Kanban tasks (To Do, In Progress, Review, Completed) |
+| `project_members` | Team members (role, membership_status, commitment_agreed, agreed_at, assigned_responsibilities) |
+| `project_tasks` | Sprint Kanban tasks (To Do, In Progress, Review, Completed, Blocked, backup_member_id, effort hours, URLs) |
 | `project_meetings` | Scheduled team Zoom sync meetings |
 | `project_chat` | Realtime team chat messages |
+| `project_agreements` | 8-policy commitment agreements per project (weekly hours, duration, policies) |
+| `agreement_versions` | Immutable historical version snapshots of agreements |
+| `agreement_acceptances` | Member-specific agreement acceptance records and timestamps |
+| `project_roles` | Project roles & custom permission definitions |
+| `exit_requests` | Member exit requests with emergency bypass, reasons, and status tracking |
+| `handover_documents` | Work summaries, open bugs, credentials, and next steps for departing members |
+| `project_integrations` | External credentials metadata (GitHub repo, Notion workspace) |
+| `github_issues` | Synced GitHub issues linked to Collynk Kanban tasks |
+| `github_pull_requests` | Synced GitHub PRs with review and merge status |
+| `notion_pages` | Generated Notion project documentation pages |
+| `meeting_notes` | Zoom sync notes, decisions & tasks with Notion sync flag |
+| `project_activity_logs` | Immutable audit trail of continuity events (acceptance, exits, handovers) |
+| `access_reviews` | Post-exit security & repo access reviews |
 
 **All tables have RLS enabled.** Users can only read/write their own data.
 
@@ -253,6 +278,22 @@ login.tsx → Supabase Auth (Google OAuth / email) → useAuthStore listener →
          (OAuth redirect)                                     No profile? → create-profile
 ```
 
+### Team Commitment & Continuity Flow
+```
+1. Project Creation / Join:
+   Member views 8-policy Commitment Agreement → Accepts (vX) → project_members.commitment_agreed = true
+
+2. Task Accountability & Single Point of Failure (SPOF) Prevention:
+   Tasks created with primary assignee + backup_member_id + effort estimate.
+   Continuity Dashboard monitors SPOF risks and blocked tasks in real time.
+
+3. Member Departure & Handover:
+   Member initiates exit (Regular or Emergency) → exit_requests record created.
+   Departing member documents completed work, pending tasks, bugs & links → handover_documents submitted.
+   Project leader reviews handover, reassigns unfinished tasks to backups, and signs off.
+   Member transitions to 'Exited' status; verified contribution record is permanently preserved.
+```
+
 ### Project Collaboration & Tracking Flow (Zoom & Notion)
 ```
 Project Tasks / Overview
@@ -285,6 +326,13 @@ Project Tasks / Overview
 | POST | `/api/gamification/complete-conversation` | JWT | Award XP after a call (body: `{ matchId }`) |
 | POST | `/api/payments/create-order` | No | Create Razorpay order (body: `{ amount, eventId, userId }`) |
 | POST | `/api/projects/recommend` | No | AI project/teammate recommendations (body: `{ userProfile, availableProjects }`) |
+| GET | `/api/continuity/:projectId/health` | JWT | Real-time continuity health report & SPOF risks |
+| POST | `/api/continuity/:projectId/exit` | JWT | Initiate regular or emergency member exit |
+| POST | `/api/continuity/:projectId/handover` | JWT | Submit departing member handover document |
+| POST | `/api/continuity/:projectId/handover/approve` | JWT | Leader approves handover & reassigns unfinished tasks |
+| POST | `/api/continuity/:projectId/transfer-ownership` | JWT | Transfer project ownership before exit |
+| POST | `/api/continuity/:projectId/notion/generate-docs` | JWT | Generate structured markdown templates for 12 project docs |
+| GET | `/api/continuity/:projectId/contribution/:userId` | JWT | Constructive multi-dimensional contribution metrics |
 
 **Auth**: JWT = Supabase access token in `Authorization: Bearer <token>` header.
 
@@ -353,3 +401,13 @@ Styling uses **NativeWind** (Tailwind CSS classes in React Native). Custom color
 6. **State management** — Zustand stores are minimal. No Redux. Each store is a single file with a clear responsibility.
 7. **No server-side rendering** — This is a pure mobile app. Web output is `static` but not the primary target.
 8. **React Compiler is enabled** — `experiments.reactCompiler: true` in app.json. Be mindful of memoization assumptions.
+9. **Team Continuity & Handover Safeguards**:
+   - Single Point of Failure (SPOF) tasks are active tasks missing a `backup_member_id`.
+   - Never rank members by raw task count; evaluate effort hours, PR reviews, and documentation contributions fairly.
+   - Emergency exits bypass notice periods without penalty, immediately opening the task reassignment workflow.
+   - Project owners cannot exit without transferring ownership (`/api/continuity/:projectId/transfer-ownership`).
+   - Material changes to `project_agreements` increment the version number and require renewed acceptance from all members.
+10. **Native Modal Context & NavigationStateContext**: React Native native `<Modal>` host views do not inherit the root `NavigationContainer`'s `NavigationStateContext`. React Navigation throws `MISSING_CONTEXT_ERROR` from default getters whenever native interop components evaluate outside the immediate provider. This is permanently guarded via [`scripts/patch-navigation.js`](scripts/patch-navigation.js) executed as `postinstall` in `package.json`.
+11. **Dark Mode & NativeWind v4**: `tailwind.config.js` is configured with `darkMode: 'class'` to allow manual and in-app theme toggling via `useColorScheme().setColorScheme()`. In NativeWind v4, CSS variables for dark mode are bound to `.dark:root` in `src/global.css`. The active theme choice is stored in `AsyncStorage` under `'collynk_theme_preference'` and restored upon app startup in `src/app/_layout.tsx`.
+12. **Floating Action Button (FAB) Alignment**: Screens inside `(tabs)` with a floating action button (such as `src/app/(tabs)/campus.tsx`) compute `fabBottom` dynamically from `useSafeAreaInsets().bottom`, platform tab bar margins, and the `64px` floating tab bar height so interactive controls never overlap the bottom navigation bar.
+13. **Database Enum & Handover Safeguards**: `database_scripts/phase6_team_continuity_schema.sql` extends the Postgres `task_status` enum with `'Blocked'`, `'Assigned'`, and `'Backlog'` and enforces `UNIQUE(project_id, title)` on `notion_pages`. Reassigned tasks upon handover approval transition to `'To Do'` so they remain immediately visible in the Kanban board, and `HandoverManagementModal` auto-fetches submitted `handover_documents` when opened in leader `review` mode.

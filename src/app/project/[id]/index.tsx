@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity, Modal, Image, Platform } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '../../../lib/supabase';
 import { MaterialIcons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
@@ -19,6 +19,7 @@ import { ProjectAgreement, ExitRequest, ContinuityHealthReport } from '../../../
 export default function ProjectOverviewScreen() {
   const { id } = useLocalSearchParams();
   const projectId = (Array.isArray(id) ? id[0] : id) as string;
+  const router = useRouter();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   
@@ -131,7 +132,7 @@ export default function ProjectOverviewScreen() {
         .select(`
           *,
           creator:creator_id (name, college_name),
-          members:project_members (id, user_id, role, profiles (name, college_name, avatar_url))
+          members:project_members (id, user_id, role, profiles:user_id (name, college_name, avatar_url))
         `)
         .eq('id', id)
         .single();
@@ -470,7 +471,7 @@ export default function ProjectOverviewScreen() {
         <View className="flex-row items-center justify-between mb-4">
           <View>
             <Text className="text-lg font-bold text-on-surface">Commitment & Continuity</Text>
-            <Text className="text-xs text-on-surface-variant">Team agreements, handover & risk mitigation</Text>
+            <Text className="text-xs text-on-surface-variant">Team agreements, refundable deposits & risk mitigation</Text>
           </View>
           <TouchableOpacity 
             onPress={() => setContinuityModalVisible(true)}
@@ -481,6 +482,46 @@ export default function ProjectOverviewScreen() {
               {continuityReport ? `${continuityReport.completionRatePercent}% Safe` : 'Healthy'}
             </Text>
           </TouchableOpacity>
+        </View>
+
+        {/* Refundable Deposit & Quick Governance Actions */}
+        <View
+          className="p-4 rounded-2xl mb-3 border border-primary/25"
+          style={{ backgroundColor: isDark ? 'rgba(70, 72, 212, 0.14)' : '#eef2ff' }}
+        >
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-1 pr-2">
+              <Text className="text-sm font-bold text-on-surface">
+                {project.deposit_required && (project.commitment_deposit_amount || 0) > 0
+                  ? `₹${project.commitment_deposit_amount} Refundable Deposit`
+                  : 'Free Project (₹0 Deposit)'}
+              </Text>
+              <Text className="text-[11px] text-on-surface-variant">
+                Completion Status: {project.completion_status || 'In Progress'}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => router.push(`/project/join/${projectId}` as any)}
+              className="px-3 py-1.5 rounded-xl bg-primary"
+            >
+              <Text className="text-white text-xs font-bold">Join / Deposit Info</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View className="flex-row gap-2 pt-2 border-t border-outline/10 mt-1">
+            <TouchableOpacity
+              onPress={() => router.push(`/project/${projectId}/leader-dashboard` as any)}
+              className="flex-1 py-2 px-3 rounded-xl bg-surface border border-outline/20 items-center"
+            >
+              <Text className="text-xs font-bold text-on-surface">Leader Hub</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => router.push(`/project/${projectId}/completion` as any)}
+              className="flex-1 py-2 px-3 rounded-xl bg-surface border border-primary/30 items-center"
+            >
+              <Text className="text-xs font-bold text-primary">Completion & Refunds</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* 1. Project Commitment Agreement Card */}
@@ -665,10 +706,12 @@ export default function ProjectOverviewScreen() {
       
       {currentUserId === project.creator_id && project.status !== 'Completed' && (
         <TouchableOpacity 
-          onPress={handleCompleteProject}
+          onPress={() => router.push(`/project/${projectId}/completion` as any)}
           className="bg-primary rounded-full py-4 mt-8 items-center"
         >
-          <Text className={`${isDark ? 'text-[#1a1a1a]' : 'text-white'} font-bold text-lg`}>Complete & Publish to Portfolio</Text>
+          <Text className={`${isDark ? 'text-[#1a1a1a]' : 'text-white'} font-bold text-base`}>
+            Submit Project for Completion Verification
+          </Text>
         </TouchableOpacity>
       )}
       

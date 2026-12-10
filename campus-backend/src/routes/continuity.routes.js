@@ -19,7 +19,7 @@ router.get('/:projectId/health', requireAuth, async (req, res) => {
     // 1. Fetch Members
     const { data: members, error: memErr } = await supabaseAdmin
       .from('project_members')
-      .select('id, user_id, role, membership_status, profiles (name, avatar_url)')
+      .select('id, user_id, role, membership_status, profiles:user_id (name, avatar_url)')
       .eq('project_id', projectId);
 
     if (memErr) throw memErr;

@@ -8,6 +8,7 @@ import { BlurView } from 'expo-blur';
 import { ContributionProfileModal } from '../../../components/continuity/ContributionProfileModal';
 import { HandoverManagementModal } from '../../../components/continuity/HandoverManagementModal';
 import { ContinuityService } from '../../../services/continuity.service';
+import { DepositService } from '../../../services/deposit.service';
 import { ExitRequest } from '../../../types/continuity';
 
 export default function ProjectTeammatesScreen() {
@@ -51,7 +52,7 @@ export default function ProjectTeammatesScreen() {
           commitment_agreed,
           agreed_at,
           assigned_responsibilities,
-          profiles (id, name, college_name, department, avatar_url)
+          profiles:user_id (id, name, college_name, department, avatar_url)
         `)
         .eq('project_id', projectId);
 
@@ -299,7 +300,22 @@ export default function ProjectTeammatesScreen() {
                   ) : null}
 
                   <TouchableOpacity 
-                    onPress={() => Alert.alert('Invite Sent', `An invitation has been sent to ${candidate.name}!`)}
+                    onPress={async () => {
+                      if (!isCreator) {
+                        Alert.alert('Leader Action', 'Only project leaders can send official invitations.');
+                        return;
+                      }
+                      try {
+                        await DepositService.inviteReplacement(projectId, {
+                          candidateUserId: candidate.id,
+                          roleTitle: 'Collaborator',
+                          requiredSkills: candidate.skills || [],
+                        });
+                        Alert.alert('Invite Sent', `${candidate.name} has been invited via in-app notification!`);
+                      } catch (e: any) {
+                        Alert.alert('Error', e.message || 'Could not send invitation');
+                      }
+                    }}
                     className="bg-primary/10 py-2 rounded-xl items-center border border-primary/20"
                   >
                     <Text className="text-primary font-bold text-xs">Invite to Project</Text>

@@ -51,15 +51,58 @@ export default function NotificationsScreen() {
     }
     if (notification.type === 'team_invite' && notification.reference_id) {
       router.push(`/campus/team/invite/${notification.reference_id}` as any);
+    } else if (notification.type === 'project_invite' && notification.reference_id) {
+      router.push(`/project/join/${notification.reference_id}` as any);
+    } else if (
+      ['completion_submitted', 'completion_verified'].includes(notification.type) &&
+      notification.reference_id
+    ) {
+      router.push(`/project/${notification.reference_id}/completion` as any);
+    } else if (
+      ['refund_initiated', 'refund_success', 'refund_failed'].includes(notification.type)
+    ) {
+      router.push('/commitments/refunds' as any);
+    } else if (
+      ['agreement_accepted', 'deposit_confirmed', 'task_deadline', 'missed_deadline', 'exit_requested', 'exit_approved', 'dispute_update'].includes(
+        notification.type
+      ) &&
+      notification.reference_id
+    ) {
+      router.push(`/project/${notification.reference_id}` as any);
     }
   };
 
   const getIconConfig = (type: string) => {
     switch(type) {
-      case 'team_invite': return { icon: 'group-add' as const, color: Colors.secondary, bg: 'bg-secondary/10' };
-      case 'project_update': return { icon: 'rocket-launch' as const, color: Colors.warning, bg: 'bg-warning/10' };
-      case 'event_reminder': return { icon: 'event' as const, color: Colors.success, bg: 'bg-success/10' };
-      default: return { icon: 'notifications' as const, color: Colors.primary, bg: 'bg-primary/10' };
+      case 'team_invite':
+      case 'project_invite':
+        return { icon: 'group-add' as const, color: Colors.secondary, bg: 'bg-secondary/10' };
+      case 'agreement_accepted':
+        return { icon: 'gavel' as const, color: Colors.primary, bg: 'bg-primary/10' };
+      case 'deposit_confirmed':
+      case 'refund_success':
+        return { icon: 'verified' as const, color: Colors.success, bg: 'bg-success/10' };
+      case 'refund_initiated':
+        return { icon: 'savings' as const, color: Colors.primary, bg: 'bg-primary/10' };
+      case 'refund_failed':
+      case 'missed_deadline':
+        return { icon: 'error-outline' as const, color: Colors.error, bg: 'bg-error/10' };
+      case 'task_deadline':
+      case 'exit_requested':
+        return { icon: 'schedule' as const, color: Colors.warning, bg: 'bg-warning/10' };
+      case 'completion_submitted':
+      case 'completion_verified':
+        return { icon: 'fact-check' as const, color: Colors.success, bg: 'bg-success/10' };
+      case 'exit_approved':
+        return { icon: 'exit-to-app' as const, color: Colors.primary, bg: 'bg-primary/10' };
+      case 'dispute_update':
+        return { icon: 'report-problem' as const, color: Colors.warning, bg: 'bg-warning/10' };
+      case 'project_update':
+        return { icon: 'rocket-launch' as const, color: Colors.warning, bg: 'bg-warning/10' };
+      case 'event_reminder':
+        return { icon: 'event' as const, color: Colors.success, bg: 'bg-success/10' };
+      default:
+        return { icon: 'notifications' as const, color: Colors.primary, bg: 'bg-primary/10' };
     }
   };
 

@@ -22,7 +22,14 @@ console.log(`[STARTUP] LIVEKIT_API_SECRET set: ${!!process.env.LIVEKIT_API_SECRE
 console.log(`[STARTUP] LIVEKIT_URL set: ${!!process.env.LIVEKIT_URL}`);
 
 app.use(cors());
-app.use(express.json());
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      // Preserve exact raw JSON body buffer for Razorpay webhook HMAC verification
+      req.rawBody = buf;
+    },
+  })
+);
 
 const gamificationRoutes = require('./src/routes/gamification.routes');
 app.use('/api/gamification', gamificationRoutes);
@@ -35,6 +42,9 @@ app.use('/api/projects', projectRoutes);
 
 const continuityRoutes = require('./src/routes/continuity.routes');
 app.use('/api/continuity', continuityRoutes);
+
+const depositsRoutes = require('./src/routes/deposits.routes');
+app.use('/api/deposits', depositsRoutes);
 
 app.get('/', (req, res) => {
   res.status(200).json({ status: 'Campus Connect Backend is running!' });

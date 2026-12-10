@@ -39,9 +39,17 @@ export default function ProjectsDiscoverScreen() {
 
       if (!error && data) {
         if (user) {
-          setProjects(data.filter((p: any) => p.creator_id !== user.id && !p.members?.some((m: any) => m.user_id === user.id)));
+          setProjects(
+            data.filter(
+              (p: any) =>
+                p.status !== 'Draft' &&
+                p.status !== 'Cancelled' &&
+                p.creator_id !== user.id &&
+                !p.members?.some((m: any) => m.user_id === user.id && m.membership_status === 'Active')
+            )
+          );
         } else {
-          setProjects(data as any);
+          setProjects(data.filter((p: any) => p.status !== 'Draft' && p.status !== 'Cancelled') as any);
         }
       }
     } catch (error) {
@@ -52,20 +60,8 @@ export default function ProjectsDiscoverScreen() {
     }
   }, []);
 
-  const handleJoinProject = async (projectId: string) => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        Alert.alert('Error', 'You must be logged in to join a project.');
-        return;
-      }
-      const { error } = await supabase.from('project_join_requests').insert({ project_id: projectId, user_id: user.id, status: 'Pending' });
-      if (error) throw error;
-      Alert.alert('Success', 'Join request sent!');
-    } catch (error: any) {
-      if (error.code === '23505') Alert.alert('Already Applied', 'You have already sent a join request for this project.');
-      else Alert.alert('Error', 'Failed to send join request.');
-    }
+  const handleJoinProject = (projectId: string) => {
+    router.push(`/project/join/${projectId}` as any);
   };
 
   useEffect(() => { fetchProjects(); }, [fetchProjects]);
@@ -90,12 +86,21 @@ export default function ProjectsDiscoverScreen() {
       <ScreenHeader
         title="Projects Hub"
         rightActions={
-          <TouchableOpacity 
-            onPress={() => router.push('/projects/create')}
-            className="w-10 h-10 bg-primary/10 rounded-full items-center justify-center"
-          >
-            <MaterialIcons name="add" size={24} color={Colors.primary} />
-          </TouchableOpacity>
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity
+              onPress={() => router.push('/commitments' as any)}
+              className="px-3 h-10 bg-secondary/10 rounded-full items-center justify-center flex-row gap-1"
+            >
+              <MaterialIcons name="account-balance-wallet" size={18} color={Colors.secondary} />
+              <Text className="text-[12px] font-bold text-secondary">Deposits</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              onPress={() => router.push('/projects/create')}
+              className="w-10 h-10 bg-primary/10 rounded-full items-center justify-center"
+            >
+              <MaterialIcons name="add" size={24} color={Colors.primary} />
+            </TouchableOpacity>
+          </View>
         }
       />
 
@@ -158,11 +163,29 @@ export default function ProjectsDiscoverScreen() {
                     <View className="flex-row justify-between items-start mb-3">
                       <View className="flex-1 pr-4">
                         <Text className="text-[18px] font-bold text-on-surface mb-1">{project.title}</Text>
-                        <Text className="text-[13px] font-semibold text-primary">{project.category} • {project.difficulty}</Text>
+                        <Text className="text-[13px] font-semibold text-primary">
+                          {project.category} • {project.difficulty} • {project.project_duration || 'Flexible'}
+                        </Text>
                       </View>
-                      <TouchableOpacity className="p-1.5 bg-surface-variant rounded-full">
-                        <MaterialIcons name="bookmark-border" size={20} color={Colors.primary} />
-                      </TouchableOpacity>
+                      <View
+                        className={`px-3 py-1.5 rounded-full ${
+                          project.deposit_required && (project.commitment_deposit_amount || 0) > 0
+                            ? 'bg-warning/15 border border-warning/30'
+                            : 'bg-success/15 border border-success/30'
+                        }`}
+                      >
+                        <Text
+                          className={`text-[11px] font-bold ${
+                            project.deposit_required && (project.commitment_deposit_amount || 0) > 0
+                              ? 'text-warning'
+                              : 'text-success'
+                          }`}
+                        >
+                          {project.deposit_required && (project.commitment_deposit_amount || 0) > 0
+                            ? `₹${project.commitment_deposit_amount} Refundable`
+                            : 'Free (₹0)'}
+                        </Text>
+                      </View>
                     </View>
                     
                     <Text className="text-[14px] text-on-surface-variant mb-4 leading-relaxed" numberOfLines={3}>
@@ -171,8 +194,15 @@ export default function ProjectsDiscoverScreen() {
 
                     <View className="flex-row flex-wrap gap-2 mb-4">
                       {project.roles?.map(role => (
-                        <View key={role.id} className="bg-surface px-3 py-1.5 rounded-lg border border-outline-variant/20">
-                          <Text className="text-[11px] font-bold text-on-surface">{role.title}</Text>
+                        <View
+                          key={role.id}
+                          className={`px-3 py-1.5 rounded-lg border ${
+                            role.is_filled ? 'bg-surface border-outline-variant/20 opacity-60' : 'bg-primary/5 border-primary/25'
+                          }`}
+                        >
+                          <Text className="text-[11px] font-bold text-on-surface">
+                            {role.title}{!role.is_filled ? ' (Open)' : ' (Filled)'}
+                          </Text>
                         </View>
                       ))}
                     </View>
@@ -187,10 +217,10 @@ export default function ProjectsDiscoverScreen() {
                       </View>
                       <TouchableOpacity 
                         onPress={() => handleJoinProject(project.id)}
-                        className="flex-row items-center bg-primary/10 px-4 py-2 rounded-full"
+                        className="flex-row items-center bg-primary px-4 py-2 rounded-full"
                       >
-                        <Text className="text-primary font-bold text-[13px] mr-1">Apply</Text>
-                        <MaterialIcons name="arrow-forward" size={14} color={Colors.primary} />
+                        <Text className="text-white font-bold text-[13px] mr-1">Join Project</Text>
+                        <MaterialIcons name="arrow-forward" size={14} color="#ffffff" />
                       </TouchableOpacity>
                     </View>
                   </Card>

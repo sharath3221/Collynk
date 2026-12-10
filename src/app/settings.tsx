@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Switch, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -6,6 +6,7 @@ import { useColorScheme } from 'nativewind';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
+import { DepositService } from '../services/deposit.service';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { Card } from '../components/ui/Card';
 import { Brand, Colors } from '../constants/design-tokens';
@@ -51,6 +52,11 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { colorScheme, setColorScheme } = useColorScheme();
   const isDarkMode = colorScheme === 'dark';
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    DepositService.checkIsAdmin().then(setIsAdmin).catch(() => {});
+  }, []);
 
   const toggleDarkMode = (val: boolean) => {
     const nextScheme = val ? 'dark' : 'light';
@@ -72,7 +78,17 @@ export default function SettingsScreen() {
         <Card variant="default" padding="md" className="mb-8">
           <SettingRow icon="person" title="Edit Profile" onPress={() => router.push('/profile/edit')} />
           <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
-          <SettingRow icon="notifications" title="Notifications" onPress={() => {}} />
+          <SettingRow icon="account-balance-wallet" title="My Commitments & Deposits" onPress={() => router.push('/commitments' as any)} />
+          <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
+          <SettingRow icon="receipt-long" title="Refund Status & History" onPress={() => router.push('/commitments/refunds' as any)} />
+          {isAdmin && (
+            <>
+              <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
+              <SettingRow icon="admin-panel-settings" title="Admin Verification & Disputes" onPress={() => router.push('/admin' as any)} />
+            </>
+          )}
+          <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
+          <SettingRow icon="notifications" title="Notifications" onPress={() => router.push('/notifications' as any)} />
           <View className="h-[1px] bg-outline-variant/15 ml-14 my-1" />
           <SettingRow icon="lock" title="Privacy & Safety" onPress={() => {}} />
         </Card>

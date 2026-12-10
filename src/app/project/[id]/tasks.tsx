@@ -72,7 +72,7 @@ export default function ProjectTasksScreen() {
         .from('project_members')
         .select(`
           id, user_id, role, membership_status,
-          profiles (id, name, avatar_url, college_name)
+          profiles:user_id (id, name, avatar_url, college_name)
         `)
         .eq('project_id', projectId);
       setTeamMembers(data || []);

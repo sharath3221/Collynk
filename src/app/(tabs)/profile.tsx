@@ -228,6 +228,35 @@ export default function ProfileScreen() {
             </ScrollView>
           </View>
 
+          {/* ── Commitments & Deposits Shortcut ─────────── */}
+          <Card variant="default" padding="lg">
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-row items-center gap-2.5">
+                <View className="w-9 h-9 rounded-xl bg-success/15 items-center justify-center">
+                  <MaterialIcons name="account-balance-wallet" size={20} color={Colors.success} />
+                </View>
+                <View>
+                  <Text className="text-[15px] font-bold text-on-surface">Project Commitments</Text>
+                  <Text className="text-[11px] text-on-surface-variant">Agreements, refundable deposits & refunds</Text>
+                </View>
+              </View>
+            </View>
+            <View className="flex-row gap-2.5">
+              <TouchableOpacity
+                onPress={() => router.push('/commitments' as any)}
+                className="flex-1 bg-primary/10 py-2.5 rounded-xl items-center"
+              >
+                <Text className="text-xs font-bold text-primary">My Dashboard</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => router.push('/commitments/refunds' as any)}
+                className="flex-1 bg-success/10 py-2.5 rounded-xl items-center"
+              >
+                <Text className="text-xs font-bold text-success">Refund History</Text>
+              </TouchableOpacity>
+            </View>
+          </Card>
+
           {/* ── Campus Info ────────────────────────────── */}
           <View>
             <SectionHeader title="Campus" />

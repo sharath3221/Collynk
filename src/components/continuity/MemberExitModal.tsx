@@ -13,6 +13,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { useColorScheme } from 'nativewind';
 import { ContinuityService } from '../../services/continuity.service';
+import { DepositService } from '../../services/deposit.service';
 import { ExitReasonType } from '../../types/continuity';
 
 interface MemberExitModalProps {
@@ -44,6 +45,9 @@ export const MemberExitModal: React.FC<MemberExitModalProps> = ({
   const [isEmergency, setIsEmergency] = useState(false);
   const [canAssistHandover, setCanAssistHandover] = useState(true);
   const [message, setMessage] = useState('');
+  const [completedWork, setCompletedWork] = useState('');
+  const [pendingWork, setPendingWork] = useState('');
+  const [handoverDocs, setHandoverDocs] = useState('');
   const [preferredDate, setPreferredDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 7);
@@ -93,26 +97,39 @@ export const MemberExitModal: React.FC<MemberExitModalProps> = ({
           onPress: async () => {
             setSubmitting(true);
             try {
-              const res = await ContinuityService.initiateExit(projectId, {
+              const targetDate = isEmergency ? new Date().toISOString().split('T')[0] : preferredDate;
+              const depositExitRes = await DepositService.submitExitRequest(projectId, {
+                exit_reason: selectedReason,
+                custom_reason: customReason.trim() || undefined,
+                is_emergency: isEmergency,
+                current_task_status: `${assignedTasks.length} task(s) flagged for handover`,
+                completed_work: completedWork.trim() || message.trim() || undefined,
+                pending_work: pendingWork.trim() || undefined,
+                handover_docs: handoverDocs.trim() || undefined,
+                preferred_exit_date: targetDate,
+              }).catch(() => null);
+
+              // Also mirror into legacy continuity exit workflow when applicable
+              const legacyRes = await ContinuityService.initiateExit(projectId, {
                 reason: selectedReason,
                 custom_reason: customReason.trim() || undefined,
-                preferred_exit_date: isEmergency ? new Date().toISOString().split('T')[0] : preferredDate,
+                preferred_exit_date: targetDate,
                 is_emergency: isEmergency,
                 can_assist_handover: isEmergency ? false : canAssistHandover,
                 message: message.trim() || undefined,
-              });
+              }).catch(() => ({ success: false, error: undefined, isEmergency }));
 
-              if (res.success) {
+              if (depositExitRes || legacyRes.success) {
                 Alert.alert(
                   isEmergency ? 'Emergency Exit Completed' : 'Exit Request Submitted',
                   isEmergency
-                    ? 'You have exited the project. Thank you for your contributions.'
-                    : 'Your project leader has been notified. Please complete your handover documentation.'
+                    ? 'You have exited the project. Any refundable deposit is protected for automatic 100% return.'
+                    : 'Your project leader has been notified. Complete your handover so your deposit eligibility can be reviewed fairly.'
                 );
                 onClose();
-                if (onExitInitiated) onExitInitiated(res.isEmergency);
+                if (onExitInitiated) onExitInitiated(isEmergency);
               } else {
-                Alert.alert('Error', res.error || 'Failed to submit exit request.');
+                Alert.alert('Error', legacyRes.error || 'Failed to submit exit request.');
               }
             } finally {
               setSubmitting(false);
@@ -250,19 +267,67 @@ export const MemberExitModal: React.FC<MemberExitModalProps> = ({
             )}
 
             {/* Note to Leader */}
+            <Text className="text-xs font-bold text-on-surface-variant uppercase mb-1">Completed Work Summary</Text>
+            <TextInput
+              value={completedWork}
+              onChangeText={setCompletedWork}
+              multiline
+              numberOfLines={2}
+              placeholder="Modules or tasks completed so far..."
+              placeholderTextColor="#888"
+              className={`p-3 rounded-xl text-on-surface text-xs mb-3 border min-h-[55px] ${
+                isDark ? 'bg-[#222227] border-[#333]' : 'bg-[#f4f4f6] border-[#e0e0e0]'
+              }`}
+              textAlignVertical="top"
+            />
+
+            <Text className="text-xs font-bold text-on-surface-variant uppercase mb-1">Pending Work & Handover Links</Text>
+            <TextInput
+              value={pendingWork}
+              onChangeText={setPendingWork}
+              multiline
+              numberOfLines={2}
+              placeholder="Remaining tasks and PR / Notion doc links..."
+              placeholderTextColor="#888"
+              className={`p-3 rounded-xl text-on-surface text-xs mb-3 border min-h-[55px] ${
+                isDark ? 'bg-[#222227] border-[#333]' : 'bg-[#f4f4f6] border-[#e0e0e0]'
+              }`}
+              textAlignVertical="top"
+            />
+
+            <Text className="text-xs font-bold text-on-surface-variant uppercase mb-1">Handover Document Link (Optional)</Text>
+            <TextInput
+              value={handoverDocs}
+              onChangeText={setHandoverDocs}
+              placeholder="https://notion.so/... or GitHub branch"
+              placeholderTextColor="#888"
+              autoCapitalize="none"
+              className={`p-3 rounded-xl text-on-surface text-xs mb-3 border ${
+                isDark ? 'bg-[#222227] border-[#333]' : 'bg-[#f4f4f6] border-[#e0e0e0]'
+              }`}
+            />
+
             <Text className="text-xs font-bold text-on-surface-variant uppercase mb-1">Note to Project Leader (Optional)</Text>
             <TextInput
               value={message}
               onChangeText={setMessage}
               multiline
-              numberOfLines={3}
+              numberOfLines={2}
               placeholder="Any helpful notes for task reassignment..."
               placeholderTextColor="#888"
-              className={`p-3 rounded-xl text-on-surface text-xs mb-4 border min-h-[70px] ${
+              className={`p-3 rounded-xl text-on-surface text-xs mb-4 border min-h-[60px] ${
                 isDark ? 'bg-[#222227] border-[#333]' : 'bg-[#f4f4f6] border-[#e0e0e0]'
               }`}
               textAlignVertical="top"
             />
+
+            {/* Deposit Refund Protection Guarantee */}
+            <View className="p-3.5 rounded-2xl bg-[#4CAF50]/10 border border-[#4CAF50]/25 mb-4">
+              <Text className="text-[11px] font-bold text-[#4CAF50] mb-1">Fair Deposit Protection Policy</Text>
+              <Text className="text-[11px] text-on-surface-variant leading-4">
+                Leaving midway never causes automatic deposit forfeiture. Emergencies and mutual releases receive 100% refunds, and any dispute goes to transparent Collynk Admin review.
+              </Text>
+            </View>
 
             {/* Assigned Tasks Summary */}
             {assignedTasks.length > 0 && (

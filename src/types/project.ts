@@ -2,7 +2,15 @@ export type ProjectDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 export type ProjectType = 'Learning' | 'Hackathon' | 'Startup' | 'Research' | 'Personal' | 'College Assignment' | 'Open Source';
 export type ProjectMeetingPref = 'Online' | 'Offline' | 'Hybrid';
 export type ProjectVisibility = 'Public' | 'College Only' | 'Invite Only';
-export type ProjectStatus = 'Recruiting' | 'In Progress' | 'Completed';
+export type ProjectStatus = 'Recruiting' | 'In Progress' | 'Completed' | 'Draft' | 'Cancelled';
+export type CompletionStatus =
+  | 'Not Started'
+  | 'In Progress'
+  | 'Submitted For Verification'
+  | 'Team Review'
+  | 'Disputed'
+  | 'Verified Completed'
+  | 'Cancelled';
 export type JoinRequestStatus = 'Pending' | 'Accepted' | 'Rejected';
 export type TaskPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
 export type TaskStatus = 'To Do' | 'In Progress' | 'Review' | 'Completed' | 'Blocked' | 'Backlog' | 'Assigned';
@@ -11,8 +19,12 @@ export interface ProjectRole {
   id: string;
   project_id: string;
   title: string;
+  role_type?: string;
+  description?: string;
   required_skills: string[];
   is_filled: boolean;
+  vacant_since?: string;
+  vacated_by?: string;
   created_at: string;
 }
 
@@ -87,6 +99,17 @@ export interface Project {
   zoom_meeting_url?: string;
   visibility: ProjectVisibility;
   status: ProjectStatus;
+  completion_status?: CompletionStatus;
+  commitment_deposit_amount?: number;
+  deposit_required?: boolean;
+  project_duration?: string;
+  start_date?: string;
+  expected_completion_date?: string;
+  roles_responsibilities_summary?: string;
+  weekly_contribution_expectation?: string;
+  meeting_schedule?: string;
+  task_deadlines_policy?: string;
+  required_skills?: string[];
   creator_id: string;
   max_members: number;
   remote_only: boolean;

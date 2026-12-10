@@ -12,7 +12,7 @@ export class ProjectService {
       .select(`
         *,
         creator:creator_id (id, name, college_name, avatar_url),
-        members:project_members (id, user_id, role, profiles (id, name, college_name, avatar_url))
+        members:project_members (id, user_id, role, profiles:user_id (id, name, college_name, avatar_url))
       `)
       .eq('id', projectId)
       .single();

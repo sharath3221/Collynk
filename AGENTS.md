@@ -72,7 +72,12 @@ campusconnect/
 │   │   │   ├── create-event.tsx  # Event creation
 │   │   │   ├── event-admin/      # Event management
 │   │   │   └── team/             # Team registration
-│   │   ├── project/[id]/         # Project detail
+│   │   ├── project/              # Project workspace modals & screens
+│   │   │   ├── [id]/             # Overview, tasks, teammates, chat, leader-dashboard, completion
+│   │   │   ├── join/[id].tsx     # 2-step Project Details & Digital Agreement Join Flow
+│   │   │   └── checkout/[id].tsx # Razorpay Refundable Commitment Deposit Checkout & Receipt
+│   │   ├── commitments/          # Student Commitment Dashboard & Refund History screens
+│   │   ├── admin/index.tsx       # Admin Completion Verification, Disputes & Refund Console
 │   │   ├── profile/edit.tsx      # Edit profile
 │   │   ├── user/[id].tsx         # View other user's profile
 │   │   ├── explore.tsx           # Explore/discover students
@@ -113,6 +118,7 @@ campusconnect/
 │   │   ├── call.service.ts       # LiveKit token fetch, icebreakers
 │   │   ├── campus.service.ts     # Events, clubs, teams, stories CRUD
 │   │   ├── continuity.service.ts # Commitment agreements, exits, handovers, SPOF health
+│   │   ├── deposit.service.ts    # Refundable deposits, completion verification, refunds & admin
 │   │   ├── feed.service.ts       # Home feed data aggregation
 │   │   ├── gamification.service.ts # XP, streaks, challenges (calls backend API)
 │   │   ├── match.service.ts      # Matchmaking queue, realtime subscription
@@ -135,6 +141,7 @@ campusconnect/
 │   │
 │   ├── types/
 │   │   ├── continuity.ts         # Continuity agreements, handovers, health report interfaces
+│   │   ├── deposits.ts           # Commitment deposit, refund, completion & dispute types
 │   │   └── project.ts            # Project & Kanban task interfaces
 │   │
 │   ├── hooks/                    # Custom hooks (color scheme)
@@ -150,15 +157,17 @@ campusconnect/
 │   ├── package.json              # Backend dependencies
 │   └── src/
 │       ├── middleware/
-│       │   └── auth.middleware.js # JWT verification via Supabase Admin, exports supabaseAdmin
+│       │   └── auth.middleware.js # JWT verification & requireAdmin check, exports supabaseAdmin
 │       ├── routes/
 │       │   ├── continuity.routes.js   # /api/continuity/* (Handover, exits, health, ownership)
+│       │   ├── deposits.routes.js     # /api/deposits/* (Deposits, webhooks, completion, refunds, disputes, admin)
 │       │   ├── gamification.routes.js # /api/gamification/*
 │       │   ├── payment.routes.js      # /api/payments/*
 │       │   └── projects.routes.js     # /api/projects/* (Gemini AI recommendations)
 │       ├── controllers/
 │       │   └── gamification.controller.js # Request handlers
 │       └── services/
+│           ├── deposit.service.js         # Core refundable deposit & completion verification logic
 │           └── gamification.service.js    # Core gamification logic (XP, streaks, challenges, badges)
 │
 ├── database_scripts/             # ← SQL MIGRATION SCRIPTS (run in Supabase SQL Editor)
@@ -170,6 +179,7 @@ campusconnect/
 │   ├── phase4_daily_challenges.sql # daily_challenges, user_daily_challenges
 │   ├── phase5_projects_schema.sql  # Projects, applications, team members
 │   ├── phase6_team_continuity_schema.sql # Commitment agreements, exits, handovers, SPOF safeguards
+│   ├── phase7_commitment_deposits_schema.sql # Refundable deposits, refunds, completion requests, disputes, webhooks, audit_logs
 │   ├── matchmaking_rpc.sql       # RPC for atomic matchmaking
 │   ├── notifications_schema.sql  # Notifications table
 │   ├── razorpay_schema.sql       # Payment records
@@ -241,6 +251,14 @@ campusconnect/
 | `meeting_notes` | Zoom sync notes, decisions & tasks with Notion sync flag |
 | `project_activity_logs` | Immutable audit trail of continuity events (acceptance, exits, handovers) |
 | `access_reviews` | Post-exit security & repo access reviews |
+| `project_deposits` | Refundable commitment deposit orders, Razorpay IDs, capture & refundable window |
+| `project_refunds` | 1-to-1 refund ledger (`UNIQUE deposit_id`) tracking Razorpay refund lifecycle & retries |
+| `project_completion_requests` | Leader deliverable submissions & verification statuses |
+| `project_completion_confirmations` | Team member completion confirmations & completion dispute triggers |
+| `project_exit_requests` | Formal exit requests with handover status & fair refund eligibility |
+| `project_disputes` | Completion, exit refund & deposit disputes escalated to Collynk Admin |
+| `payment_webhook_events` | Idempotent Razorpay webhook log (`UNIQUE provider_event_id`) |
+| `audit_logs` | Append-only immutable audit log for financial & governance events |
 
 **All tables have RLS enabled.** Users can only read/write their own data.
 
@@ -333,6 +351,25 @@ Project Tasks / Overview
 | POST | `/api/continuity/:projectId/transfer-ownership` | JWT | Transfer project ownership before exit |
 | POST | `/api/continuity/:projectId/notion/generate-docs` | JWT | Generate structured markdown templates for 12 project docs |
 | GET | `/api/continuity/:projectId/contribution/:userId` | JWT | Constructive multi-dimensional contribution metrics |
+| GET | `/api/deposits/projects/:projectId/join-preview` | JWT | Project details, agreement & deposit preview |
+| POST | `/api/deposits/projects/:projectId/accept-agreement` | JWT | Accept digital agreement (activates free projects or sets Payment Pending) |
+| POST | `/api/deposits/projects/:projectId/create-order` | JWT | Create Razorpay order with server-validated DB amount |
+| POST | `/api/deposits/verify-payment` | JWT | Verify HMAC signature + Razorpay capture & activate membership |
+| POST | `/api/deposits/record-failure` | JWT | Record cancelled/failed checkout without activating membership |
+| POST | `/api/deposits/webhook` | HMAC | Idempotent Razorpay webhook handler (`payment.*`, `refund.*`) |
+| GET | `/api/deposits/my-dashboard` | JWT | Student Commitment Dashboard data |
+| GET | `/api/deposits/projects/:projectId/leader-dashboard` | JWT | Project Leader read-only deposit & roster commitment dashboard |
+| POST | `/api/deposits/projects/:projectId/completion/submit` | JWT | Leader submits final project deliverables for verification |
+| POST | `/api/deposits/projects/:projectId/completion/review` | JWT | Member confirms completion or raises completion dispute |
+| POST | `/api/deposits/projects/:projectId/exit` | JWT | Submit regular or emergency exit request with handover |
+| POST | `/api/deposits/projects/:projectId/exit/:exitRequestId/review` | JWT | Leader approves handover & triggers refund or escalates to Admin |
+| POST | `/api/deposits/projects/:projectId/invite-replacement` | JWT | Invite replacement candidate for a vacated role |
+| POST | `/api/deposits/projects/:projectId/cancel` | JWT | Cancel project & initiate 100% refunds for paid deposits |
+| POST | `/api/deposits/projects/:projectId/disputes` | JWT | Raise completion/exit/deposit dispute |
+| GET | `/api/deposits/admin/overview` | Admin JWT | Admin verification, disputes, refunds & audit logs overview |
+| POST | `/api/deposits/projects/:projectId/admin/verify-completion` | Admin JWT | Verify completion & trigger automatic 100% Razorpay refunds |
+| POST | `/api/deposits/admin/refunds/:refundId/retry` | Admin JWT | Retry failed refund or sync live status from Razorpay |
+| POST | `/api/deposits/admin/disputes/:disputeId/resolve` | Admin JWT | Resolve dispute with transparent decision & optional refund |
 
 **Auth**: JWT = Supabase access token in `Authorization: Bearer <token>` header.
 
@@ -354,6 +391,9 @@ All env vars live in the root `.env` file. The Expo app reads `EXPO_PUBLIC_*` va
 | `LIVEKIT_API_KEY` | Backend | LiveKit API key |
 | `LIVEKIT_API_SECRET` | Backend | LiveKit API secret |
 | `RAZORPAY_KEY_SECRET` | Backend | Razorpay secret key |
+| `RAZORPAY_WEBHOOK_SECRET` | Backend | Secret configured in Razorpay Dashboard Webhooks (HMAC verification) |
+| `ADMIN_USER_IDS` | Backend | Optional comma-separated UUIDs granted `system_admin` access |
+| `ADMIN_EMAILS` | Backend | Optional comma-separated emails granted `system_admin` access |
 | `GEMINI_API_KEY` | Backend | Google Gemini API key |
 
 ---
@@ -411,3 +451,8 @@ Styling uses **NativeWind** (Tailwind CSS classes in React Native). Custom color
 11. **Dark Mode & NativeWind v4**: `tailwind.config.js` is configured with `darkMode: 'class'` to allow manual and in-app theme toggling via `useColorScheme().setColorScheme()`. In NativeWind v4, CSS variables for dark mode are bound to `.dark:root` in `src/global.css`. The active theme choice is stored in `AsyncStorage` under `'collynk_theme_preference'` and restored upon app startup in `src/app/_layout.tsx`.
 12. **Floating Action Button (FAB) Alignment**: Screens inside `(tabs)` with a floating action button (such as `src/app/(tabs)/campus.tsx`) compute `fabBottom` dynamically from `useSafeAreaInsets().bottom`, platform tab bar margins, and the `64px` floating tab bar height so interactive controls never overlap the bottom navigation bar.
 13. **Database Enum & Handover Safeguards**: `database_scripts/phase6_team_continuity_schema.sql` extends the Postgres `task_status` enum with `'Blocked'`, `'Assigned'`, and `'Backlog'` and enforces `UNIQUE(project_id, title)` on `notion_pages`. Reassigned tasks upon handover approval transition to `'To Do'` so they remain immediately visible in the Kanban board, and `HandoverManagementModal` auto-fetches submitted `handover_documents` when opened in leader `review` mode.
+14. **100% Refundable Commitment Deposit Architecture**:
+    - Never trust client payment amounts, signatures, or client completion confirmation alone; all orders, HMAC signature checks, Razorpay API capture checks, webhooks (`/api/deposits/webhook`), and refunds are executed exclusively on `campus-backend` via `DepositService`.
+    - `project_deposits` enforces an immutable amount/currency/project trigger and partial unique index preventing duplicate active deposits per user/project; `project_refunds` enforces `UNIQUE(deposit_id)` preventing double refunds.
+    - Captured Razorpay payments have a 180-day Refunds API eligibility window and depend on available Razorpay settlement/float balance; the UI explicitly frames deposits as **100% refundable security deposits (refundable liability, ₹0 fees)** and never as bank escrow unless an RBI-regulated escrow arrangement is connected.
+    - Refunds stay `'Processing'` until confirmed `'processed'` via Razorpay `refund.processed` webhook or `retryOrSyncRefund`. Project leaders have strictly read-only visibility and cannot withdraw, transfer, or confiscate member deposits.
